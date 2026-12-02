@@ -1,7 +1,6 @@
 name: Announcement notifications
 on:
-  schedule:
-    - cron: '*/10 * * * *'   # checks for new coach announcements every 10 minutes
+  # Turned off Dec 2026: WLN moved into the Cleary database, and its announcements now run from the Cleary-PDP-s repo (TEAM=wln).
   workflow_dispatch:
 jobs:
   send:
