@@ -1,3 +1,4 @@
+// RETIRED Dec 2026: WLN now shares the Cleary database. The WLN reminder (2:10 PM weekdays) runs from the Cleary-PDP-s repo: push/send.mjs with TEAM=wln.
 // Sends the 9:00 AM (Michigan time) reminder to every pitcher who turned it on.
 import webpush from 'web-push';
 const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();

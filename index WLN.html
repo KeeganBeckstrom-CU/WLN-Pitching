@@ -4,8 +4,9 @@
 <script>/* STEP 3: paste your Supabase Project URL and Publishable key between the quotes on the next 2 lines */
 window.APP_BUILD='20261130222000';
 window.PICK_SKIPPED=true;
-window.WLN_SUPABASE_URL = 'https://uppnclgtqhfawmoahfrv.supabase.co';
-window.WLN_SUPABASE_KEY = 'sb_publishable_MHlCXobo0OnoturzVckmyA_0reKYvG-';
+window.WLN_SUPABASE_URL = 'https://bxnxbyulbjnlkydcmppn.supabase.co'; /* one database for Cleary + WLN (Dec 2026); WLN rows are tagged team 'wln' */
+window.WLN_SUPABASE_KEY = 'sb_publishable_8H49HwXFPXTBM4KvjLSGGg_J0J2ZhGI';
+window.PDP_TEAM = 'wln';
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7580,7 +7581,7 @@ async function pushSave(sub,on){
     if(!(window.CLOUD_MODE&&typeof sb!=='undefined'&&sb&&typeof ME!=='undefined'&&ME)) return true;   // preview copy: nothing to save
     const j=sub.toJSON();
     if(!on){ await sb.from('push_subs').delete().eq('endpoint',j.endpoint); return true; }
-    const r=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:ME.id,name:(S&&S.name)||'',sub:j,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Detroit',updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+    const r=await sb.from('push_subs').upsert({team:'wln',endpoint:j.endpoint,user_id:ME.id,name:(S&&S.name)||'',sub:j,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Detroit',updated_at:new Date().toISOString()},{onConflict:'endpoint'});
     return !r.error;
   }catch(e){ return false; }
 }
@@ -7753,7 +7754,7 @@ function loadTeamSet(force){
   _tsP=(async()=>{
     if(!cloudOn()){ try{ Object.assign(TEAM_SET,JSON.parse(localStorage.getItem('wln_team_set')||'{}')); }catch(e){} TEAM_SET_STATE=true; return TEAM_SET; }
     try{
-      const r=await sb.from('team_settings').select('data').eq('id','main').maybeSingle();
+      const r=await sb.from('team_settings').select('data').eq('id','wln').maybeSingle();
       if(r.error){ TEAM_SET_STATE=false; } else { TEAM_SET_STATE=true; if(r.data&&r.data.data) Object.assign(TEAM_SET,r.data.data); }
     }catch(e){ TEAM_SET_STATE=false; }
     return TEAM_SET;
@@ -7762,7 +7763,7 @@ function loadTeamSet(force){
 }
 async function saveTeamSet(){
   if(!cloudOn()){ try{ localStorage.setItem('wln_team_set',JSON.stringify(TEAM_SET)); }catch(e){} return {ok:true}; }
-  const r=await sb.from('team_settings').upsert({id:'main',data:TEAM_SET,updated_at:new Date().toISOString()},{onConflict:'id'}).select('id');
+  const r=await sb.from('team_settings').upsert({id:'wln',team:'wln',data:TEAM_SET,updated_at:new Date().toISOString()},{onConflict:'id'}).select('id');
   return {ok:!r.error&&r.data&&r.data.length>0,err:r.error&&r.error.message};
 }
 
@@ -8211,7 +8212,7 @@ function loadAnn(force){
   if(_annP&&!force) return _annP;
   _annP=(async()=>{
     if(!cloudOn()){ try{ ANN=JSON.parse(localStorage.getItem('wlnAnnLocal')||'[]'); }catch(e){ ANN=[]; } ANN_STATE=true; return ANN; }
-    try{ const r=await sb.from('announcements').select('id,title,body,author,created_at,push,pushed_at').order('created_at',{ascending:false}).limit(25);
+    try{ const r=await sb.from('announcements').select('id,title,body,author,created_at,push,pushed_at').eq('team','wln').order('created_at',{ascending:false}).limit(25);
       if(r.error){ ANN_STATE=false; } else { ANN=r.data||[]; ANN_STATE=true; } }catch(e){ ANN_STATE=false; }
     return ANN;
   })();
@@ -8220,7 +8221,7 @@ function loadAnn(force){
 async function annPost(title,body,push){
   const row={title,body,author:(S&&S.name)||'Coach',push:!!push};
   if(!cloudOn()){ ANN.unshift({...row,id:Date.now(),created_at:new Date().toISOString()}); try{ localStorage.setItem('wlnAnnLocal',JSON.stringify(ANN)); }catch(e){} return {ok:true}; }
-  const r=await sb.from('announcements').insert(row).select('id');
+  const r=await sb.from('announcements').insert(Object.assign({team:'wln'},row)).select('id');
   if(r.error||!r.data||!r.data.length) return {ok:false,err:r.error&&r.error.message};
   await loadAnn(true); return {ok:true};
 }
@@ -8573,8 +8574,8 @@ window.queueSync=function(){ if(!sb||!ME) return; setSyncState('saving'); clearT
 
 async function loadTeam(){
   const note=document.getElementById('cvNote');
-  let q=await sb.from('profiles').select('id,full_name,role,player_data(settings,logs,updated_at,coach_edits)').order('full_name');
-  if(q.error && /coach_edits/.test(q.error.message||'')){ window.HAS_COACH_COL=false; q=await sb.from('profiles').select('id,full_name,role,player_data(settings,logs,updated_at)').order('full_name'); }
+  let q=await sb.from('profiles').select('id,full_name,role,player_data(settings,logs,updated_at,coach_edits)').eq('team','wln').order('full_name');
+  if(q.error && /coach_edits/.test(q.error.message||'')){ window.HAS_COACH_COL=false; q=await sb.from('profiles').select('id,full_name,role,player_data(settings,logs,updated_at)').eq('team','wln').order('full_name'); }
   const {data,error}=q;
   note.hidden=false;
   if(error){ note.innerHTML=`<h2 class="h2" style="font-size:20px">Couldn't load the staff</h2><p class="hint">${esc(error.message)}</p>`; return; }
@@ -8636,7 +8637,7 @@ if(CLOUD){
     try{
       if(mode==='up'){
         if(pass.length<6) throw new Error('Use a password with at least 6 characters.');
-        const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name||''},emailRedirectTo:location.origin+location.pathname}});
+        const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name||'',team:'wln'},emailRedirectTo:location.origin+location.pathname}});
         if(error) throw error;
         if(data.session) await afterLogin(data.session.user);
         else { gateMode('in'); setGateMsg('Account created. Sign in here to get started.',true); document.getElementById('gEmail').value=email; }

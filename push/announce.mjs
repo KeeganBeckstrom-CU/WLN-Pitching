@@ -1,3 +1,4 @@
+// RETIRED Dec 2026: WLN announcements are sent from the Cleary-PDP-s repo (push/announce.mjs, TEAM=wln).
 // Sends a phone notification for each new announcement a coach posted with "send a notification" checked.
 import webpush from 'web-push';
 const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
