@@ -1,8 +1,6 @@
 name: Morning reminder (9 AM Michigan)
 on:
-  schedule:
-    - cron: '45 12 * * *'   # 8:45 AM EDT (summer)
-    - cron: '45 13 * * *'   # 8:45 AM EST (winter)
+  # Turned off Dec 2026: WLN moved into the Cleary database, and its reminder now run from the Cleary-PDP-s repo (TEAM=wln).
   workflow_dispatch:
     inputs:
       force:
