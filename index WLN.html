@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <script>/* STEP 3: paste your Supabase Project URL and Publishable key between the quotes on the next 2 lines */
-window.APP_BUILD='20261202030000';
+window.APP_BUILD='20261203190000';
 window.PICK_SKIPPED=true;
 window.WLN_SUPABASE_URL = 'https://bxnxbyulbjnlkydcmppn.supabase.co'; /* one database for Cleary + WLN (Dec 2026); WLN rows are tagged team 'wln' */
 window.WLN_SUPABASE_KEY = 'sb_publishable_8H49HwXFPXTBM4KvjLSGGg_J0J2ZhGI';
@@ -3376,6 +3376,7 @@ function startDatesPanel(){
     ${row('Short boxes','Week of Nov 16','2026-11-20','First one Fri 11/20 · 20 pitches · catcher stays at the plate, you move up on the mound (still on the slope) at 80% RPE')}
     ${row('Bullpens','Week of Dec 7','2026-12-11','First one Fri 12/11 · 20 pitches, building to 30')}
     ${row('Lives','Week of Jan 24','2027-01-24','No lives in November, December or early January')}
+    ${row('Tryouts','Mon Mar 15','2027-03-15','JV-A, JV-B and Varsity tryouts start')}
     <p class="hint">You can still add a Short box or bullpen earlier under Set My Schedule. You will get a reminder that it is ahead of the plan.</p></section>`;
 }
 
@@ -3615,7 +3616,7 @@ const SCHED=[
  {d:'2027-05-22',opp:'Imlay City',at:'away',lg:null},
  {d:'2027-05-27',opp:'Brighton',at:'away',lg:null},
 ];
-const TEAM_EVENTS=[];
+const TEAM_EVENTS=[{d:'2027-03-15',t:'Tryouts start'}];
 const sFmt=k=>{ const d=parse(k); return `${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`; };
 const sRange=g=>g.e&&g.e!==g.d?(g.d.slice(0,7)===g.e.slice(0,7)?`${sFmt(g.d)}–${parse(g.e).getDate()}`:`${sFmt(g.d)} – ${sFmt(g.e)}`):sFmt(g.d);
 const sDays=g=>{ const a=parse(g.d), b=parse(g.e||g.d); return `${DOW[a.getDay()]}${g.e&&g.e!==g.d?'–'+DOW[b.getDay()]:''}`; };
@@ -5397,6 +5398,7 @@ function whyDay(p,k,byCoachDay){
   const nxt=nx?`your ${esc(label(nx.p).toLowerCase())} on ${dayName(nx.k)}`:'your next mound day';
   const isSP=!monthInfo(weekMonth(weekKeyOf(parse(k)))).split||S.role!=='RP';
   if(typeof HOLIDAY_NAME!=='undefined'&&HOLIDAY_NAME[k]) return `${HOLIDAY_NAME[k]}: team off day. No throwing or training.`;
+  if(k==='2027-03-15') return 'Tryouts start today.';
   if(byCoachDay) return 'Your coach changed this day for you.';
   if(p.gen&&p.kind==='off') return 'Your off day. The rest of your week is built around it.';
   if(p.gen&&p.tag==='gen'&&(p.kind==='light'||p.kind==='mod'||p.kind==='nothrow')) return `From the team plan, moved to fit your off day${nx?'. Next up: '+nxt:''}.`;
