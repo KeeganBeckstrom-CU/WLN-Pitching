@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <script>/* STEP 3: paste your Supabase Project URL and Publishable key between the quotes on the next 2 lines */
-window.APP_BUILD='20261204163000';
+window.APP_BUILD='20261204171500';
 window.PICK_SKIPPED=true;
 window.WLN_SUPABASE_URL = 'https://bxnxbyulbjnlkydcmppn.supabase.co'; /* one database for Cleary + WLN (Dec 2026); WLN rows are tagged team 'wln' */
 window.WLN_SUPABASE_KEY = 'sb_publishable_8H49HwXFPXTBM4KvjLSGGg_J0J2ZhGI';
@@ -2579,6 +2579,21 @@ body:not([data-tab="clubhouse"]) .ann-pill{display:none}
 .lvc .hint{padding:0 14px 10px;margin:0}
 @media(max-width:380px){.lvc-r{grid-template-columns:14px 1fr 48px 28px 54px;font-size:12.5px}.lvc-n img{width:24px;height:24px}}
 </style>
+<style>
+.ac-q{width:100%;box-sizing:border-box;margin:12px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.ac-list{display:flex;flex-direction:column;gap:0;margin-top:6px}
+.ac-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
+.ac-row.miss{box-shadow:inset 4px 0 0 #7A1F3D;padding-left:12px;background:rgba(122,31,61,.05)}
+.ac-mail{min-width:0}.ac-mail b{display:block;font-weight:700;overflow-wrap:anywhere}.ac-mail small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px}
+.ac-name{display:flex;gap:6px;min-width:0}.ac-name input{flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.ac-name input:disabled{opacity:.75}.ac-name .btn{flex:none}.ac-name .btn:disabled{opacity:.45}
+.ac-info{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;color:var(--muted)}.ac-info em{font-style:normal;font-weight:700;color:#7A1F3D}
+.ac-warn{margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(122,31,61,.35);background:rgba(122,31,61,.07);font-size:14px}
+#gBday{color-scheme:light dark}
+#gPos button[aria-pressed="true"],#aPos button[aria-pressed="true"]{background:#7A1F3D;border-color:#C0587A;color:#fff;box-shadow:0 0 0 2px rgba(192,88,122,.25)}
+#gPos button,#aPos button{min-width:44px}
+@media(max-width:760px){.ac-row{grid-template-columns:1fr;gap:8px}}
+</style>
 <style>.prog-card .progseg2{display:flex;gap:6px;margin:8px 0 10px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px}
 .prog-card .progseg2 button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:inherit;font:700 16px var(--display);letter-spacing:.03em;cursor:pointer;opacity:.75}
 .prog-card .progseg2 button[aria-pressed="true"]{background:#7A1F3D;color:#fff;opacity:1}
@@ -2785,8 +2800,13 @@ body:not([data-tab="clubhouse"]) .ann-pill{display:none}
     <div class="seg" id="gTabs"><button type="button" data-v="in">Sign in</button><button type="button" data-v="up">Create account</button></div>
     <p class="gate-loading" id="gLoading">Loading your account…</p>
     <form id="gForm" class="stack" novalidate>
-      <div class="field" id="gName"><label for="gNameIn">Full name</label><input id="gNameIn" type="text" autocomplete="name" placeholder="First and last name"></div>
-      <div class="field" id="gGradeF"><span class="lbl">Class</span><div class="seg seg4" id="gGrade"><button type="button" data-v="FR">Freshman</button><button type="button" data-v="SO">Sophomore</button><button type="button" data-v="JR">Junior</button><button type="button" data-v="SR">Senior</button></div></div>
+      <div class="stack" id="gBasics" style="gap:12px" hidden>
+        <p class="hint" id="gBasicsHint" style="margin:0"></p>
+        <div class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start"><div class="field" style="flex:1;min-width:0"><label for="gFirst">First name</label><input id="gFirst" type="text" autocomplete="given-name" maxlength="40" placeholder="First"></div><div class="field" style="flex:1;min-width:0"><label for="gLast">Last name</label><input id="gLast" type="text" autocomplete="family-name" maxlength="40" placeholder="Last"></div></div>
+        <div class="field" id="gGradeF"><span class="lbl">Class</span><div class="seg seg4" id="gGrade"><button type="button" data-v="FR">Freshman</button><button type="button" data-v="SO">Sophomore</button><button type="button" data-v="JR">Junior</button><button type="button" data-v="SR">Senior</button></div></div>
+        <div class="field"><label for="gBday">Birthday</label><input id="gBday" type="date" min="2000-01-01" max="2022-12-31"></div>
+        <div class="field"><span class="lbl">Positions <small style="text-transform:none;letter-spacing:0;font-weight:500">(tap every one you play)</small></span><div class="pchips" id="gPos"><button type="button" data-v="P" aria-pressed="false">P</button><button type="button" data-v="C" aria-pressed="false">C</button><button type="button" data-v="1B" aria-pressed="false">1B</button><button type="button" data-v="2B" aria-pressed="false">2B</button><button type="button" data-v="3B" aria-pressed="false">3B</button><button type="button" data-v="SS" aria-pressed="false">SS</button><button type="button" data-v="LF" aria-pressed="false">LF</button><button type="button" data-v="CF" aria-pressed="false">CF</button><button type="button" data-v="RF" aria-pressed="false">RF</button><button type="button" data-v="DH" aria-pressed="false">DH</button></div></div>
+      </div>
       <div class="field" id="gEmailF"><label for="gEmail">Email</label><input id="gEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com"></div>
       <div class="field" id="gPassF"><label for="gPass" id="gPassLbl">Password</label><input id="gPass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
       <button class="btn big" type="submit" id="gSubmit">Sign in</button>
@@ -6850,6 +6870,8 @@ function renderAccount(){
     <div class="stack" style="gap:18px;margin-top:12px">
       <div class="field"><label for="aName">Full name</label><input id="aName" type="text" value="${esc(S.name||'')}" autocomplete="name" placeholder="First and last name"></div>
       ${coach?profileFields():`<div class="field"><span class="lbl">Class</span><div class="seg seg4" id="aGrade">${GRADES.map(g=>`<button type="button" data-v="${g[0]}" aria-pressed="${S.grade===g[0]}">${g[1]}</button>`).join('')}</div></div>
+      <div class="field"><label for="aBday">Birthday</label><input id="aBday" type="date" min="2000-01-01" max="2022-12-31" value="${BDAY_RX.test(S.bday||'')?S.bday:''}"><span class="hint" id="aAge">${S.bday?'Age '+ageText(S.bday):''}</span></div>
+      <div class="field"><span class="lbl">Positions</span><div class="pchips" id="aPos">${POS_LIST.map(x=>`<button type="button" data-v="${x}" aria-pressed="${(S.pos||[]).includes(x)}">${x}</button>`).join('')}</div></div>
       ${profileFields()}
       <div class="field"><label for="aTown">Hometown</label><input id="aTown" type="text" value="${esc(S.town||'')}" placeholder="City, State"></div>
       <div class="field"><label for="aHs">High school</label><input id="aHs" type="text" value="${esc(S.hs||'')}" placeholder="High school"></div>
@@ -6863,7 +6885,9 @@ function renderAccount(){
     </div>`;
   { const ag=document.getElementById('aGrips'); if(ag) ag.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; coachS().showGrips=b.dataset.v==='1'; save(); ag.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); document.getElementById('aSaved').textContent=coachS().showGrips?'Grips showing for you':'Grips hidden'; try{ render(); if((location.hash||'').slice(1)==='coach-view') renderCoach(); }catch(err){} }); }
   const nm=document.getElementById('aName');
-  nm.addEventListener('input',()=>{ const rail=document.getElementById('name'); rail.value=nm.value; rail.dispatchEvent(new Event('input')); document.getElementById('acctH').textContent=nm.value||'Your account'; document.getElementById('aSaved').textContent='Saved'; });
+  nm.addEventListener('input',()=>{ const sp=splitName(nm.value); S.first=sp.first; S.last=sp.last; const rail=document.getElementById('name'); rail.value=nm.value; rail.dispatchEvent(new Event('input')); document.getElementById('acctH').textContent=nm.value||'Your account'; document.getElementById('aSaved').textContent='Saved'; });
+  const bd=document.getElementById('aBday'); if(bd) bd.addEventListener('change',()=>{ const v=bd.value; if(BDAY_RX.test(v)) S.bday=v; else delete S.bday; save(); document.getElementById('aAge').textContent=S.bday?'Age '+ageText(S.bday):''; document.getElementById('aSaved').textContent=S.bday?`Birthday saved: ${fmtBday(S.bday)}`:'Birthday cleared'; });
+  const ap=document.getElementById('aPos'); if(ap) ap.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); S.pos=[...ap.querySelectorAll('button[aria-pressed="true"]')].map(x=>x.dataset.v); if(!S.pos.length) delete S.pos; save(); document.getElementById('aSaved').textContent=S.pos?`Positions saved: ${posText(S.pos)}`:'Positions cleared'; });
   const g=document.getElementById('aGrade'); if(g) g.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.grade=b.dataset.v; save(); g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); document.getElementById('aSaved').textContent=`Class saved: ${GRADE_LONG[S.grade]}`; });
   const pn=document.getElementById('aPen'); if(pn) pn.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.penDay=+b.dataset.v; delete S.penLater; clearCache(); save(); render(); const plb=document.getElementById('aPenLater'); if(plb) plb.remove(); const dnb=document.getElementById('aDone'); if(dnb) dnb.textContent='Build my schedule'; pn.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); document.getElementById('aSaved').textContent=`Bullpen day saved: ${DOWL[S.penDay]}`; const dn=document.getElementById('aDone'); if(dn) dn.disabled=needsSetup(); });
   if(g) g.addEventListener('click',()=>{ const dn=document.getElementById('aDone'); if(dn) dn.disabled=needsSetup(); });
@@ -7426,6 +7450,68 @@ const _rc4=renderChat; renderChat=function(){ _rc4.apply(this,arguments); if(!do
 })();
 const _rcv4=renderCoach;
 renderCoach=function(){ if(['activity','analytics','week'].includes(cvTab)) cvTab='today'; if(cvTab==='total'){ coachTotal(); return; } _rcv4.apply(this,arguments); };
+window.renderCoachView=renderCoach;
+
+// ---------- Coach's View: Accounts (every email that signed up, with an editable name) ----------
+(function(){ const nav=document.getElementById('cvNav'); if(nav&&!nav.querySelector('[data-v="accounts"]')) nav.insertAdjacentHTML('beforeend','<button type="button" data-v="accounts">Accounts</button>'); })();
+let ACCTS=null, ACCT_ERR='', acQ='';   // ACCTS: null = not loaded, false = database step not run yet, [] = rows
+async function loadAccounts(){
+  if(!(window.CLOUD_MODE&&typeof sb!=='undefined'&&sb)){ ACCTS=false; ACCT_ERR='local'; return; }
+  const r=await sb.rpc('team_accounts');
+  if(r.error){ ACCTS=false; ACCT_ERR=r.error.message||'error'; return; }
+  ACCTS=(r.data||[]).filter(x=>x.team==='wln'&&x.role!=='coach'); ACCT_ERR='';
+}
+function acRows(){
+  const byId=id=>C.athletes['u-'+id]||{};
+  const src=Array.isArray(ACCTS)?ACCTS.map(x=>({id:x.id,email:x.email||'',joined:x.created_at,last:x.last_sign_in_at,name:x.full_name||'',a:byId(x.id)}))
+    :staff().filter(({id})=>/^u-/.test(id)).map(({id,a})=>({id:id.slice(2),email:'',joined:'',last:'',name:a.name==='Unnamed pitcher'?'':(a.name||''),a}));
+  return src.map(r=>{ const sp=splitName(r.name), st={...r.a,first:r.a.first||sp.first,last:r.a.last||sp.last};
+      return {...r,first:sp.first,lastN:sp.last,miss:basicsMissing(st)||!r.name.trim()}; })
+    .sort((x,y)=>(y.miss-x.miss)||(x.lastN||'~').localeCompare(y.lastN||'~')||(x.first||'').localeCompare(y.first||'')||x.email.localeCompare(y.email));
+}
+function coachAccounts(){
+  document.querySelectorAll('#cvNav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='accounts'));
+  document.getElementById('cvClearEx').hidden=true;
+  const body=document.getElementById('cvBody');
+  if(ACCTS===null){ body.innerHTML='<section class="panel"><p class="hint">Loading accounts…</p></section>'; loadAccounts().then(()=>{ if(cvTab==='accounts') coachAccounts(); }); return; }
+  const rows=acRows(), q=acQ.trim().toLowerCase();
+  const shown=q?rows.filter(r=>(r.email+' '+r.name).toLowerCase().includes(q)):rows;
+  const miss=rows.filter(r=>r.miss).length;
+  document.getElementById('cvSub').textContent=`${rows.length} accounts signed up${miss?` · ${miss} still need to finish their profile`:''}.`;
+  const dt=v=>{ if(!v) return ''; const d=new Date(v); return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()}`; };
+  const canEdit=Array.isArray(ACCTS);
+  const row=r=>{ const a=r.a||{};
+    const info=[a.grade?GRADE_LONG[a.grade]:'',a.bday?`${fmtBday(a.bday)} · ${ageText(a.bday)}`:'',posText(a.pos)].filter(Boolean);
+    return `<div class="ac-row ${r.miss?'miss':''}" data-acid="${esc(r.id)}">
+      <div class="ac-mail"><b>${r.email?esc(r.email):'<span class="hint">Email hidden</span>'}</b><small>${[r.joined?'Joined '+dt(r.joined):'',r.last?'last in '+dt(r.last):''].filter(Boolean).join(' · ')}</small></div>
+      <div class="ac-name"><input type="text" data-acf="first" maxlength="40" placeholder="First" value="${esc(r.first)}" aria-label="First name" ${canEdit?'':'disabled'}><input type="text" data-acf="last" maxlength="40" placeholder="Last" value="${esc(r.lastN)}" aria-label="Last name" ${canEdit?'':'disabled'}><button type="button" class="btn sm" data-acsave disabled>Save</button></div>
+      <div class="ac-info">${info.length?info.map(x=>`<span>${esc(x)}</span>`).join(''):''}${r.miss?'<em>Profile not finished</em>':''}</div>
+    </div>`; };
+  const note=ACCTS===false?`<p class="ac-warn">${ACCT_ERR==='local'?'Emails show here when you are signed in to the live app.':'Emails and renaming need a one-time Supabase step: open Supabase › SQL Editor, paste <b>push/accounts.sql</b> from the WLN-Pitching repo and click Run. Until then this list shows names only.'}</p>`:'';
+  body.innerHTML=`<section class="panel">
+      <div class="lrow"><div><h2 class="h2" style="font-size:22px">Accounts</h2><p class="hint" style="margin-top:2px">Every email that signed up for WLN Pitching. Fix a name and tap Save. Players without a full profile are asked for it the next time they open the app.</p></div><button class="btn ghost sm" type="button" id="acRefresh">Refresh</button></div>
+      ${note}
+      <input type="search" id="acQ" class="ac-q" placeholder="Search name or email" value="${esc(acQ)}" aria-label="Search accounts">
+      <div class="ac-list">${shown.map(row).join('')||'<p class="hint">No accounts match.</p>'}</div>
+    </section>`;
+  const qi=document.getElementById('acQ'); qi.oninput=()=>{ acQ=qi.value; const at=qi.selectionStart; coachAccounts(); const n=document.getElementById('acQ'); n.focus(); try{ n.setSelectionRange(at,at); }catch(e){} };
+  document.getElementById('acRefresh').onclick=async()=>{ ACCTS=null; try{ if(typeof loadTeam==='function'&&window.CLOUD_MODE) await loadTeam(); }catch(e){} coachAccounts(); };
+}
+document.addEventListener('input',e=>{ const i=e.target.closest('.ac-row [data-acf]'); if(!i) return; const rw=i.closest('.ac-row'), b=rw.querySelector('[data-acsave]');
+  const f=rw.querySelector('[data-acf="first"]').value.trim(), l=rw.querySelector('[data-acf="last"]').value.trim(); b.disabled=!(f&&l); });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest('.ac-row [data-acf]')){ const b=e.target.closest('.ac-row').querySelector('[data-acsave]'); if(b&&!b.disabled) b.click(); } });
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-acsave]'); if(!b) return;
+  const rw=b.closest('.ac-row'), id=rw.dataset.acid, clean=s=>s.trim().replace(/\s+/g,' ');
+  const full=clean(rw.querySelector('[data-acf="first"]').value)+' '+clean(rw.querySelector('[data-acf="last"]').value);
+  b.disabled=true; b.textContent='Saving…';
+  const r=await sb.rpc('coach_set_name',{uid:id,new_name:full});
+  if(r.error){ b.disabled=false; b.textContent='Save'; toast(/coach_set_name|function/i.test(r.error.message||'')?'Run push/accounts.sql in Supabase first, then try again.':"Couldn't save that name: "+r.error.message); return; }
+  const x=Array.isArray(ACCTS)&&ACCTS.find(a=>a.id===id); if(x) x.full_name=full;
+  const a=C.athletes['u-'+id]; if(a) a.name=full;
+  b.textContent='Saved'; toast(`Name saved: ${full}`); setTimeout(()=>{ if(cvTab==='accounts') coachAccounts(); },700);
+});
+const _rcvAcc=renderCoach;
+renderCoach=function(){ if(cvTab==='accounts'){ coachAccounts(); return; } _rcvAcc.apply(this,arguments); };
 window.renderCoachView=renderCoach;
 const isoOk=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d/.test(v);
 function tdChecked(a,k,p){ const names=acNames(p), d=((a.done&&a.done[k])||[]); const hit=names.length?d.filter(n=>names.includes(n)):d; return hit.length?{n:hit.length,of:names.length}:null; }
@@ -8635,23 +8721,55 @@ let sb=null, ME=null, syncTimer=null, nameTimer=null;
 const gate=document.getElementById('gate');
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
 
+// ---------- player basics: name, class, birthday, positions (asked at sign-up, and once from anyone missing them) ----------
+const POS_LIST=['P','C','1B','2B','3B','SS','LF','CF','RF','DH'];
+const BDAY_RX=/^\d{4}-\d\d-\d\d$/;
+function ageOn(bday,on){ if(!BDAY_RX.test(bday||'')) return null; const [y,m,d]=bday.split('-').map(Number), t=on||new Date();
+  let yr=t.getFullYear()-y, mo=t.getMonth()+1-m; if(t.getDate()<d) mo--; if(mo<0){ yr--; mo+=12; } return yr>=0?{y:yr,m:mo}:null; }
+function ageText(bday){ const a=ageOn(bday); return a?`${a.y} yrs, ${a.m} mo`:''; }
+function fmtBday(bday){ if(!BDAY_RX.test(bday||'')) return ''; const [y,m,d]=bday.split('-').map(Number); return `${m}/${d}/${y}`; }
+const posText=p=>(Array.isArray(p)?p:[]).filter(x=>POS_LIST.includes(x)).join(', ');
+function basicsMissing(st){ st=st||{}; return !(String(st.first||'').trim()&&String(st.last||'').trim()&&st.grade&&BDAY_RX.test(st.bday||'')&&Array.isArray(st.pos)&&st.pos.length); }
+function splitName(n){ const parts=String(n||'').trim().split(/\s+/).filter(Boolean); return {first:parts.shift()||'',last:parts.join(' ')}; }
+function fillBasics(st){ st=st||{};
+  let first=st.first||'', last=st.last||''; if(!first&&!last){ const sp=splitName(st.name); first=sp.first; last=sp.last; }
+  document.getElementById('gFirst').value=first; document.getElementById('gLast').value=last;
+  document.getElementById('gBday').value=BDAY_RX.test(st.bday||'')?st.bday:'';
+  document.querySelectorAll('#gGrade button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.grade));
+  const pos=Array.isArray(st.pos)?st.pos:[]; document.querySelectorAll('#gPos button').forEach(b=>b.setAttribute('aria-pressed',pos.includes(b.dataset.v)));
+}
+function readBasics(){
+  const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
+  const first=clean(document.getElementById('gFirst').value), last=clean(document.getElementById('gLast').value);
+  const gb=document.querySelector('#gGrade button[aria-pressed="true"]'), grade=gb?gb.dataset.v:'';
+  const bday=document.getElementById('gBday').value, pos=[...document.querySelectorAll('#gPos button[aria-pressed="true"]')].map(b=>b.dataset.v);
+  if(!first||!last) throw new Error('Add your first and last name.');
+  if(!grade) throw new Error('Pick your class.');
+  const a=ageOn(bday); if(!a||a.y<8||a.y>30) throw new Error('Add your birthday (month, day and year).');
+  if(!pos.length) throw new Error('Pick at least one position.');
+  return {first,last,grade,bday,pos,full:first+' '+last};
+}
+document.getElementById('gPos').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'); });
+
 function gateMode(mode,msg){
   gate.dataset.mode=mode;
-  const up=mode==='up', forgot=mode==='forgot', reset=mode==='reset', loading=mode==='loading';
-  document.getElementById('gName').hidden=true;
-  document.getElementById('gGradeF').hidden=true;
-  document.getElementById('gEmailF').hidden=reset;
-  document.getElementById('gPassF').hidden=forgot;
-  document.getElementById('gTabs').hidden=forgot||reset||loading;
+  const up=mode==='up', forgot=mode==='forgot', reset=mode==='reset', loading=mode==='loading', prof=mode==='prof';
+  document.getElementById('gBasics').hidden=!(up||prof);
+  document.getElementById('gBasicsHint').textContent=prof?'Your coaches need a few things about you. Fill these in once to keep going.':'';
+  document.getElementById('gBasicsHint').hidden=!prof;
+  document.getElementById('gEmailF').hidden=reset||prof;
+  document.getElementById('gPassF').hidden=forgot||prof;
+  document.getElementById('gTabs').hidden=forgot||reset||loading||prof;
   document.getElementById('gForm').hidden=loading;
   document.getElementById('gLoading').hidden=!loading;
   document.querySelectorAll('#gTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
   document.getElementById('gPass').autocomplete = up||reset ? 'new-password' : 'current-password';
   document.getElementById('gPassLbl').textContent = reset ? 'New password' : 'Password';
-  document.getElementById('gSubmit').textContent = up?'Create account':forgot?'Send reset link':reset?'Save new password':'Sign in';
+  document.getElementById('gSubmit').textContent = up?'Create account':forgot?'Send reset link':reset?'Save new password':prof?'Save and continue':'Sign in';
   document.getElementById('gForgot').hidden = mode!=='in';
-  document.getElementById('gBack').hidden = !(forgot||reset);
-  document.getElementById('gTitle').textContent = up?'Create your account':forgot?'Reset your password':reset?'Set a new password':'Sign in';
+  document.getElementById('gBack').hidden = !(forgot||reset||prof);
+  document.getElementById('gBack').textContent = prof?'Sign out':'Back to sign in';
+  document.getElementById('gTitle').textContent = up?'Create your account':forgot?'Reset your password':reset?'Set a new password':prof?'Finish your profile':'Sign in';
   setGateMsg(msg||'');
 }
 function setGateMsg(t,ok){ const m=document.getElementById('gMsg'); m.textContent=t; m.classList.toggle('ok',!!ok); }
@@ -8686,6 +8804,16 @@ async function loadMine(user){
   S.coach = (row&&row.coach_edits)||{weeks:{},overrides:{}};
   const metaGrade=user.user_metadata&&user.user_metadata.grade;
   if(!S.grade && metaGrade){ S.grade=metaGrade; if(remoteHas) setTimeout(pushNow,0); }
+  { // sign-up answers live on the account until the first save; a coach rename changes the account name
+    const md=user.user_metadata||{}, was=JSON.stringify([S.first,S.last,S.bday,S.pos]);
+    if(!S.first&&md.first) S.first=md.first; if(!S.last&&md.last) S.last=md.last;
+    if(!S.bday&&BDAY_RX.test(md.bday||'')) S.bday=md.bday;
+    if(!(Array.isArray(S.pos)&&S.pos.length)&&Array.isArray(md.pos)&&md.pos.length) S.pos=md.pos.filter(x=>POS_LIST.includes(x));
+    const full=String(ME.full_name||'').trim().replace(/\s+/g,' ');
+    if(full&&full!==[S.first,S.last].filter(Boolean).join(' ')){ const sp=splitName(full); S.first=sp.first; S.last=sp.last; }
+    if(!full&&S.first&&S.last){ ME.full_name=S.first+' '+S.last; sb.from('profiles').update({full_name:ME.full_name}).eq('id',ME.id).then(()=>{},()=>{}); }
+    if(remoteHas&&JSON.stringify([S.first,S.last,S.bday,S.pos])!==was) setTimeout(pushNow,0);
+  }
   S.name = ME.full_name || S.name;
   try{ localStorage.setItem('wlnSched2',JSON.stringify(S)); localStorage.setItem('wlnLogs1',JSON.stringify(LOG)); }catch(e){}
   if(!remoteHas) pushNow();   // first sign-in: carry over anything already logged on this phone
@@ -8727,6 +8855,7 @@ async function afterLogin(user){
     await loadMine(user);
     applyAccountUI();
     if(ME.role==='coach') await loadTeam();
+    if(ME.role!=='coach'&&basicsMissing(S)){ render(); showTab(); fillBasics(S); showGate('prof'); return; }   // finish the profile before using the app
     hideGate();
     render(); showTab();
     toast(`Hey, ${niceFirst(ME.full_name)||'there'}!`);
@@ -8760,15 +8889,26 @@ if(CLOUD){
   document.getElementById('gGrade').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; gGradeSel=b.dataset.v; document.querySelectorAll('#gGrade button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
   document.getElementById('gTabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) gateMode(b.dataset.v); });
   document.getElementById('gForgot').addEventListener('click',()=>gateMode('forgot'));
-  document.getElementById('gBack').addEventListener('click',()=>gateMode('in'));
+  document.getElementById('gBack').addEventListener('click',()=>{ if(gate.dataset.mode==='prof'&&sb){ sb.auth.signOut(); return; } gateMode('in'); });
   document.getElementById('gForm').addEventListener('submit',async e=>{
     e.preventDefault(); if(!sb) return;
-    const mode=gate.dataset.mode, email=document.getElementById('gEmail').value.trim(), pass=document.getElementById('gPass').value, name=document.getElementById('gNameIn').value.trim();
+    const mode=gate.dataset.mode, email=document.getElementById('gEmail').value.trim(), pass=document.getElementById('gPass').value;
     const btn=document.getElementById('gSubmit'); btn.disabled=true; setGateMsg('');
     try{
+      if(mode==='prof'){
+        const b=readBasics();
+        Object.assign(S,{first:b.first,last:b.last,grade:b.grade,bday:b.bday,pos:b.pos,name:b.full}); save();
+        if(ME&&ME.full_name!==b.full){ ME.full_name=b.full; const r=await sb.from('profiles').update({full_name:b.full}).eq('id',ME.id); if(r.error) throw r.error; }
+        await sb.auth.updateUser({data:{full_name:b.full,first:b.first,last:b.last,grade:b.grade,bday:b.bday,pos:b.pos}}).catch(()=>{});
+        clearTimeout(syncTimer); await pushNow();
+        applyAccountUI(); const rail=document.getElementById('name'); if(rail) rail.value=b.full;
+        hideGate(); render(); showTab(); toast(`Thanks, ${b.first}! You're all set.`); maybePick();
+        return;
+      }
       if(mode==='up'){
+        const b=readBasics();
         if(pass.length<6) throw new Error('Use a password with at least 6 characters.');
-        const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name||'',team:'wln'},emailRedirectTo:location.origin+location.pathname}});
+        const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:b.full,first:b.first,last:b.last,grade:b.grade,bday:b.bday,pos:b.pos,team:'wln'},emailRedirectTo:location.origin+location.pathname}});
         if(error) throw error;
         if(data.session) await afterLogin(data.session.user);
         else { gateMode('in'); setGateMsg('Account created. Sign in here to get started.',true); document.getElementById('gEmail').value=email; }
