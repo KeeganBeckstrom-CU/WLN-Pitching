@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <script>/* STEP 3: paste your Supabase Project URL and Publishable key between the quotes on the next 2 lines */
-window.APP_BUILD='20261204171500';
+window.APP_BUILD='20261204180000';
 window.PICK_SKIPPED=true;
 window.WLN_SUPABASE_URL = 'https://bxnxbyulbjnlkydcmppn.supabase.co'; /* one database for Cleary + WLN (Dec 2026); WLN rows are tagged team 'wln' */
 window.WLN_SUPABASE_KEY = 'sb_publishable_8H49HwXFPXTBM4KvjLSGGg_J0J2ZhGI';
@@ -2580,6 +2580,9 @@ body:not([data-tab="clubhouse"]) .ann-pill{display:none}
 @media(max-width:380px){.lvc-r{grid-template-columns:14px 1fr 48px 28px 54px;font-size:12.5px}.lvc-n img{width:24px;height:24px}}
 </style>
 <style>
+.ac-by{margin:8px 0 2px;max-width:320px}
+.ac-grp{margin-top:14px}.ac-gh{display:flex;align-items:center;gap:8px;margin:0 0 2px;font:700 16px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.ac-gh span{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:rgba(122,31,61,.12);color:#7A1F3D;font:700 12.5px var(--body);letter-spacing:0}
 .ac-q{width:100%;box-sizing:border-box;margin:12px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
 .ac-list{display:flex;flex-direction:column;gap:0;margin-top:6px}
 .ac-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
@@ -7454,7 +7457,7 @@ window.renderCoachView=renderCoach;
 
 // ---------- Coach's View: Accounts (every email that signed up, with an editable name) ----------
 (function(){ const nav=document.getElementById('cvNav'); if(nav&&!nav.querySelector('[data-v="accounts"]')) nav.insertAdjacentHTML('beforeend','<button type="button" data-v="accounts">Accounts</button>'); })();
-let ACCTS=null, ACCT_ERR='', acQ='';   // ACCTS: null = not loaded, false = database step not run yet, [] = rows
+let ACCTS=null, ACCT_ERR='', acQ='', acBy='all'; try{ const v=localStorage.getItem('wlnAcBy'); if(['all','class'].includes(v)) acBy=v; }catch(e){}   // ACCTS: null = not loaded, false = database step not run yet, [] = rows
 async function loadAccounts(){
   if(!(window.CLOUD_MODE&&typeof sb!=='undefined'&&sb)){ ACCTS=false; ACCT_ERR='local'; return; }
   const r=await sb.rpc('team_accounts');
@@ -7492,8 +7495,10 @@ function coachAccounts(){
       <div class="lrow"><div><h2 class="h2" style="font-size:22px">Accounts</h2><p class="hint" style="margin-top:2px">Every email that signed up for WLN Pitching. Fix a name and tap Save. Players without a full profile are asked for it the next time they open the app.</p></div><button class="btn ghost sm" type="button" id="acRefresh">Refresh</button></div>
       ${note}
       <input type="search" id="acQ" class="ac-q" placeholder="Search name or email" value="${esc(acQ)}" aria-label="Search accounts">
-      <div class="ac-list">${shown.map(row).join('')||'<p class="hint">No accounts match.</p>'}</div>
+      <div class="seg ac-by" role="group" aria-label="Show accounts"><button type="button" data-acby="all" aria-pressed="${acBy==='all'}">Everyone</button><button type="button" data-acby="class" aria-pressed="${acBy==='class'}">By class</button></div>
+      ${!shown.length?'<p class="hint">No accounts match.</p>':acBy==='class'?[...GRADES.map(g=>[g[0],g[1]]),['','No class yet']].map(([k,nm])=>{ const grp=shown.filter(r=>((r.a&&r.a.grade)||'')===k); if(!grp.length) return ''; return `<div class="ac-grp"><h3 class="ac-gh">${esc(nm)}<span>${grp.length}</span></h3><div class="ac-list">${grp.map(row).join('')}</div></div>`; }).join(''):`<div class="ac-list">${shown.map(row).join('')}</div>`}
     </section>`;
+  body.querySelectorAll('[data-acby]').forEach(b=>b.onclick=()=>{ acBy=b.dataset.acby; try{ localStorage.setItem('wlnAcBy',acBy); }catch(e){} coachAccounts(); });
   const qi=document.getElementById('acQ'); qi.oninput=()=>{ acQ=qi.value; const at=qi.selectionStart; coachAccounts(); const n=document.getElementById('acQ'); n.focus(); try{ n.setSelectionRange(at,at); }catch(e){} };
   document.getElementById('acRefresh').onclick=async()=>{ ACCTS=null; try{ if(typeof loadTeam==='function'&&window.CLOUD_MODE) await loadTeam(); }catch(e){} coachAccounts(); };
 }
