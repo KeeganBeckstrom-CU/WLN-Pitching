@@ -16,12 +16,13 @@ It's kept feature-for-feature in step with the Cleary pitching app ([Cleary-PDP-
 | `version.json` | Newest build number; phones check it and reload themselves |
 | `manifest.webmanifest`, icons | Home Screen install |
 | `clubhouse.jpg`, `clubhouse-phone.jpg`, `tex/`, `fest/`, `lvc/` | Clubhouse art, textures, holiday banners, LVC team logos |
-| `push/` | Push scripts (`send.mjs` morning reminder, `announce.mjs` coach announcements) and their Supabase tables |
-| `.github/workflows/` | `morning-reminder.yml` (9 AM reminder) and `announcements.yml` |
+| `push/` | Supabase table setup (SQL) and `recap_core.mjs`, which the app uses for the weekly recap |
 
 ## Data
 
-Accounts and logs use the WLN Supabase project (URL set at the top of `index WLN.html`). The two GitHub secrets the push jobs need are listed in [PUSH-SETUP.md](PUSH-SETUP.md).
+Accounts and logs use the shared Cleary + WLN Supabase project (URL set at the top of `index WLN.html`); WLN rows are tagged team `wln`.
+
+Push notifications (2:10 PM weekday reminder, coach announcements, weekly recap) are sent from the **Cleary-PDP-s** repo, which reads the same database with `TEAM=wln`. This repo has no push jobs of its own.
 
 ## Updating
 
@@ -29,4 +30,3 @@ Accounts and logs use the WLN Supabase project (URL set at the top of `index WLN
 2. Raise the build number in `version.json` (and the matching build in the app) so phones pick up the change without closing the app.
 3. When a change is made in the Cleary app, make the same change here unless it's Cleary-only.
 
-GitHub pauses scheduled jobs after 60 days with no commits. Any commit, or re-enabling the job in the Actions tab, turns it back on.
