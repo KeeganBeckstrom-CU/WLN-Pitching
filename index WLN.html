@@ -1792,21 +1792,12 @@ body[data-tab="chat"]:not(.on-club){background:radial-gradient(90% 80% at 50% 40
   .tv-g b{font-size:16px}
 }
 
-/* ===================== COACH'S VIEW: the coach's clipboard ===================== */
-body[data-tab="coach-view"]:not(.on-club){background:radial-gradient(100% 80% at 50% 20%,rgba(0,0,0,0),rgba(0,0,0,.6)),url(tex/wood.jpg) center/cover fixed,#2A1A0E}
-#tab-coach-view .content{position:relative;margin:40px auto 60px;padding:62px 22px 26px;border-radius:18px;background:linear-gradient(160deg,#8B5E34,#5C3B1E);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.08)}
-#tab-coach-view .content::before{content:"";position:absolute;top:-18px;left:50%;width:220px;height:70px;margin-left:-110px;border-radius:14px 14px 10px 10px;background:linear-gradient(180deg,#F1F3F6,#9DA3AC 55%,#C9CDD3);box-shadow:0 8px 14px rgba(0,0,0,.45),inset 0 -4px 0 rgba(0,0,0,.18);z-index:2}
-#tab-coach-view .content::after{content:"COACH'S CLIPBOARD";position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;font:700 13px var(--display);letter-spacing:.2em;color:#2A2F38}
-#tab-coach-view .content>*{position:relative}
-#tab-coach-view .content{--surface:#FBFAF5;--bg:#F1EFE6;--ink:#202024;--muted:#4A5568;--line:rgba(28,28,32,.16);color:var(--ink);color-scheme:light}
-#tab-coach-view .panel{background:#FBFAF5;box-shadow:0 1px 0 #E4E1D6,0 2px 0 #D9D5C8,0 8px 16px rgba(0,0,0,.25)}
-#tab-coach-view .h2{color:#1A1A1D}
+/* COACH'S VIEW: the clipboard drawing was removed for the modern look */
 /* Staff report sits on the whiteboard, like My Week */
 #tab-report .content{position:relative;margin-top:22px;margin-bottom:70px;padding:34px 30px 50px;border-radius:6px;
   background:linear-gradient(rgba(250,251,253,.62),rgba(250,251,253,.62)),url(tex/whiteboard.jpg) center/100% 100%,#F2F1EC;border:14px solid transparent;border-image:linear-gradient(180deg,#E6E8EC,#9EA4AE 40%,#C9CDD4 60%,#80868F) 1;box-shadow:0 30px 60px rgba(0,0,0,.55);
   --surface:rgba(255,255,255,.62);--bg:rgba(255,255,255,.5);--ink:#202024;--muted:#4A5568;--line:rgba(28,28,32,.22);color:var(--ink);color-scheme:light}
 #tab-report .h2{font-family:var(--hand)!important;font-weight:400!important;color:#1A1A1D}
-@media (max-width:760px){ #tab-coach-view .content{margin:30px 4px 60px;padding:56px 8px 16px} #tab-coach-view .content::before{width:170px;margin-left:-85px;height:56px} #tab-coach-view .content::after{white-space:nowrap;font-size:10px;letter-spacing:.14em;top:4px} #tab-report .content{margin:14px 6px 60px;padding:24px 10px 30px;border-width:9px} }
 
 /* ===================== back to the clubhouse, from anywhere ===================== */
 .to-club{position:fixed;z-index:60;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
@@ -2304,36 +2295,6 @@ body.xmas .club-card{box-shadow:0 0 0 2px #8C2244,0 0 18px rgba(255,210,63,.35)}
   .hol-tree .tk-say,.hol-walk .tk-say{font-size:12px;white-space:normal;width:180px}
   .hol-tree .tk-say{left:auto;right:10px;transform:none!important}
 }
-
-/* ===== realistic coach's clipboard ===== */
-#tab-coach-view .content{border-radius:26px;padding-top:74px;
-  background:
-    radial-gradient(120% 60% at 30% 0%,rgba(255,255,255,.10),transparent 60%),
-    repeating-linear-gradient(92deg,rgba(0,0,0,.05) 0 2px,transparent 2px 7px),
-    repeating-linear-gradient(88deg,rgba(255,220,170,.05) 0 1px,transparent 1px 11px),
-    radial-gradient(circle at 20% 30%,rgba(0,0,0,.08) 0 1px,transparent 1.5px) 0 0/9px 9px,
-    radial-gradient(circle at 70% 80%,rgba(255,240,210,.06) 0 1px,transparent 1.5px) 0 0/13px 13px,
-    linear-gradient(165deg,#8A5A2E 0%,#74491F 45%,#5E3A18 100%);
-  box-shadow:0 34px 60px rgba(0,0,0,.65),0 6px 12px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,230,190,.18),inset 0 -6px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
-/* paper stack under the sheets */
-#tab-coach-view .content{--paper:#F8F6EE}
-#tab-coach-view .content>.panel:first-of-type,#tab-coach-view #cvBody{position:relative;z-index:1}
-#tab-coach-view #cvBody::before,#tab-coach-view #cvBody::after{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:-10px;bottom:-8px;border-radius:3px;background:#EFEBDF;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:rotate(-.6deg)}
-#tab-coach-view #cvBody::after{background:#F4F1E7;transform:rotate(.45deg);left:-3px;right:-3px;top:-6px;bottom:-5px}
-#tab-coach-view .panel{border-radius:3px;background:var(--paper);background-image:linear-gradient(180deg,rgba(0,0,0,.035),transparent 18px);box-shadow:0 1px 1px rgba(0,0,0,.18),0 6px 12px rgba(0,0,0,.18)}
-/* the metal clip: plate, rivets, lever */
-#tab-coach-view .content::before{top:-22px;width:260px;height:86px;margin-left:-130px;border-radius:16px 16px 26px 26px;z-index:4;
-  background:
-    radial-gradient(circle at 34px 58px,#E9ECF0 0 3px,#7D838C 4px,#B9BEC6 6px,transparent 7px),
-    radial-gradient(circle at calc(100% - 34px) 58px,#E9ECF0 0 3px,#7D838C 4px,#B9BEC6 6px,transparent 7px),
-    linear-gradient(180deg,transparent 0 64px,rgba(0,0,0,.18) 64px 66px,rgba(255,255,255,.35) 66px 67px,transparent 67px),
-    repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.04) 1px 3px),
-    linear-gradient(180deg,#F7F8FA 0%,#C9CED5 22%,#8E959F 48%,#B8BDC5 62%,#6E747D 100%);
-  box-shadow:0 10px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.35)}
-#tab-coach-view .content::after{top:8px;z-index:5;font:800 12px var(--display);letter-spacing:.24em;color:#3E444D;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.25)}
-/* wire lever on top of the clip */
-#tab-coach-view .toolbar .cvnav{position:relative}
-@media (max-width:760px){ #tab-coach-view .content{padding-top:66px} #tab-coach-view .content::before{width:190px;margin-left:-95px;height:68px;top:-18px} }
 
 /* Today: checked off but no throwing log */
 .td-chk{margin-top:6px;padding:6px 9px;border-radius:8px;background:rgba(46,160,67,.10);border:1px dashed rgba(31,122,58,.45);color:#1F5E31;font:600 12.5px var(--body);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
@@ -9280,7 +9241,7 @@ body[data-tab="clubhouse"]:not(.on-club) .to-club{display:none!important}
   const SHOW={k:'show',n:'MLB the Show',d:'The clubhouse: player card, TV and hotspots you tap.'};
   const looksFor=s=>s==='clubhouse'?[SHOW,...LOOKS]:LOOKS;
   SW.show='The Show';
-  const DEF={clubhouse:'show',home:'standard','daily-work':'standard','personal-plan':'notebook',leaders:'standard'};
+  const DEF={clubhouse:'show',home:'standard','daily-work':'standard','personal-plan':'standard',leaders:'standard'};
   const TITLE={clubhouse:'WLN PITCHING · HOME',home:'WLN PITCHING · MY WEEK','daily-work':"WLN PITCHING · TODAY'S WORK",'personal-plan':'WLN PITCHING · DAILY LOG',leaders:'WLN PITCHING · LEADERBOARDS'};
   const KEY='lkLooks1';
   let L={}; try{ L=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ L={}; }
@@ -9779,5 +9740,6 @@ document.head.appendChild(css);
 try{ render(); }catch(e){}
 })();
 </script>
+<!-- modern look --><link rel="stylesheet" href="modern/base.css"><link rel="stylesheet" href="modern/polish.css"><link rel="stylesheet" href="modern/pitching.css"><script>window.MX={team:'wln',logo:'modern/knights.webp',name:'WLN Pitching',mark:'wln-logo.png'}</script><script src="modern/pitching.js"></script><!-- /modern look -->
 </body>
 </html>
