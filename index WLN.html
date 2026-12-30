@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <script>/* STEP 3: paste your Supabase Project URL and Publishable key between the quotes on the next 2 lines */
-window.APP_BUILD='20261229211500';
+window.APP_BUILD='20261229212500';
 window.PICK_SKIPPED=true;
 window.WLN_SUPABASE_URL = 'https://bxnxbyulbjnlkydcmppn.supabase.co'; /* one database for Cleary + WLN (Dec 2026); WLN rows are tagged team 'wln' */
 window.WLN_SUPABASE_KEY = 'sb_publishable_8H49HwXFPXTBM4KvjLSGGg_J0J2ZhGI';
@@ -1220,7 +1220,7 @@ body.gated{background:#001B3D}
 .gate[data-mode="loading"] #gForm,.gate[data-mode="loading"] #gTabs{display:none}
 /* pick-your-profile: solid backdrop, so the page behind it cannot be read */
 .sheet.setup .sheet-bd{background:var(--bg)!important;opacity:1!important}
-.liftph{grid-template-columns:repeat(3,1fr)!important}
+.liftph{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .liftph button b{font-size:16px} .liftph button small{font-size:11.5px}
 .olrow{display:grid;grid-template-columns:150px 1fr;gap:8px}
 .olrow label,.olx{display:flex;flex-direction:column;gap:4px;font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -4492,7 +4492,7 @@ let liftKey=null, liftT=null;
 function liftHTML(){ const b=atob(document.getElementById('liftSrc').textContent.trim()), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new TextDecoder().decode(u); }
 function liftView(){ const f=document.getElementById('liftFrame'); if(!f||!f.contentWindow) return; const r=f.getBoundingClientRect(); const vt=Math.max(0,-r.top), vh=Math.max(200,Math.min(innerHeight,r.bottom)-Math.max(0,r.top)); f.contentWindow.postMessage({p3v:{vt:Math.round(vt),vh:Math.round(vh)}},'*'); }
 // Phases: add the next one here when it is ready (src = id of the embedded sheet). Each phase keeps its own numbers.
-const LIFT_PHASES=[{k:'p3',n:'Phase 3',t:'Strength-Hypertrophy',src:'liftSrc'},{k:'p4',n:'Phase 4',t:'Coming soon',src:null},{k:'own',n:'My Lifts',t:'Log your own',src:null,own:true}];
+const LIFT_PHASES=[{k:'p3',n:'Phase 3',t:'Strength-Hypertrophy',src:'liftSrc'},{k:'own',n:'My Lifts',t:'Log your own',src:null,own:true}];
 let liftPhase='p3';
 const liftData=k=>{ const L=S.lift||{}; return L[k]||(k==='p3'&&L.log?{log:L.log,cfg:L.cfg}:{}); };
 function renderLift(force){
@@ -4507,8 +4507,7 @@ function renderLift(force){
     ${injOf(S)?`<section class="panel injcard injlift"><div class="lrow"><span class="lbl">🩹 Injured list${injOf(S).area?' · '+esc(injOf(S).area):''}</span><button type="button" class="btn sm" data-injlift>Change ${VIEWING()?'his':'my'} lift</button></div>${Object.keys(injMods(S).lift||{}).length?`<p class="hint" style="margin:6px 0 0">${Object.entries(injMods(S).lift).map(([n,w])=>w.skip?`Skip ${esc(n)}`:`${esc(n)} → ${esc(w.to)}`).join(' · ')}</p>`:`<p class="hint" style="margin:6px 0 0">Skip or swap anything on the sheet that doesn't fit ${VIEWING()?'him':'you'} right now.</p>`}</section>`:''}
     <div class="liftph" role="tablist">${LIFT_PHASES.map(p=>`<button type="button" role="tab" data-liftph="${p.k}" aria-selected="${p.k===ph.k}" class="${p.k===ph.k?'on':''} ${p.src?'':'soon'}"><b>${p.n}</b><small>${p.t}</small></button>`).join('')}</div>
     ${ph.src?`<iframe id="liftFrame" title="${ph.n} ${ph.t}" style="width:100%;height:1400px;border:0;display:block;border-radius:16px;background:#07122A"></iframe>`
-      :ph.own?ownLiftHTML()
-      :`<section class="panel stack" style="gap:6px;text-align:center;padding:36px 18px"><span class="lbl">${ph.n}</span><b style="font:700 26px var(--display);text-transform:uppercase">Coming soon</b><p class="hint" style="margin:0">Your coaches are finishing this phase. It will show up here when it is ready. Keep logging ${LIFT_PHASES[0].n} until then.</p></section>`}`;
+      :ownLiftHTML()}`;
   if(ph.src) document.getElementById('liftFrame').srcdoc=liftHTML().replace('/*P3INIT*/',()=>init);
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-liftph]'); if(b){ liftPhase=b.dataset.liftph; renderLift(true); } });
