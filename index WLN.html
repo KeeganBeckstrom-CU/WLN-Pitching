@@ -10083,6 +10083,7 @@ const css=document.createElement('style'); css.textContent=`
 .sk-day.k-live,.sk-day.k-pen,.sk-day.k-sb,.sk-day.k-toss,.sk-pday.k-live,.sk-pday.k-pen,.sk-pday.k-sb,.sk-pday.k-toss{border-top:4px solid #E24A40}.sk-day.k-mod,.sk-pday.k-mod{border-top:4px solid #F2C94C}.sk-day.k-light,.sk-pday.k-light{border-top:4px solid #3BB273}.sk-day.k-nothrow,.sk-pday.k-nothrow{border-top:4px solid #8A94A6}.sk-day.k-off,.sk-pday.k-off{border-top:4px solid #4A5568}
 .sk-note{border-left:4px solid var(--accent);background:rgba(127,140,160,.12);border-radius:8px;padding:8px 12px}.sk-note span{font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}.sk-note p{margin:2px 0 0;font-weight:600}
 
+@media (max-width:640px){#cvBody .lrow:has(>.sk-role){flex-wrap:wrap;gap:8px}#cvBody .sk-role{flex:1 1 100%;max-width:none}#cvBody .sk-role button{flex:1;padding:9px 8px}}
 .pnag{display:flex;align-items:center;gap:12px;border:1px solid #E0A530!important;background:linear-gradient(90deg,rgba(224,165,48,.18),rgba(224,165,48,.06))!important;margin-bottom:12px}.pnag>span{font-size:24px}.pnag div{flex:1;display:flex;flex-direction:column;gap:3px}.pnag small{color:var(--muted);line-height:1.35}
 .wsd-note{margin:2px 0 0;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.08);border-left:3px solid var(--accent);border-radius:6px;padding:4px 8px}
 `; document.head.appendChild(css);
