@@ -4,7 +4,7 @@ The Walled Lake Northern Knights pitching app: throwing schedules, today's work,
 
 **Live:** https://keeganbeckstrom-cu.github.io/WLN-Pitching/
 
-It's kept feature-for-feature in step with the Cleary pitching app ([Cleary-PDP-s](https://github.com/KeeganBeckstrom-CU/Cleary-PDP-s)), in the Knights theme. Coach credit is "Coach Beck" only. Stats and leaderboards stay empty until the season.
+It shares its base with the Cleary pitching app ([Cleary-PDP-s](https://github.com/KeeganBeckstrom-CU/Cleary-PDP-s)), in the Knights theme. Coach credit is "Coach Beck" only. Stats and leaderboards stay empty until the season.
 
 ## Files
 
@@ -27,6 +27,6 @@ Accounts and logs use the WLN Supabase project (URL set at the top of `index WLN
 
 1. Edit `index WLN.html`.
 2. Raise the build number in `version.json` (and the matching build in the app) so phones pick up the change without closing the app.
-3. When a change is made in the Cleary app, make the same change here unless it's Cleary-only.
+3. Bring a change over from the Cleary app only when Northern's pitchers need it.
 
 GitHub pauses scheduled jobs after 60 days with no commits. Any commit, or re-enabling the job in the Actions tab, turns it back on.
