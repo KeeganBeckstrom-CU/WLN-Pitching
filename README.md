@@ -10,8 +10,11 @@ It's kept feature-for-feature in step with the Cleary pitching app ([Cleary-PDP-
 
 | File | What it is |
 |---|---|
-| `index WLN.html` | The whole app (one file) |
-| `index.html` | Sends the site address to `index WLN.html`, keeping anything after `?` or `#` (sign-in links use those) |
+| `app/index WLN.html` | The whole app (one file). Edit this one |
+| `screens/` | The title bar, bottom bar and styling on top of the app |
+| `builder/`, `static/`, `build.sh` | The build tool, written in [Blood](https://github.com/anomalyco/blood), and its fonts and pictures |
+| `index.html` and files with a fingerprint in the name | The built app. Do not edit |
+| `index WLN.html` | Sends old links and notifications to the site address, keeping anything after `?` or `#` (sign-in links use those) |
 | `sw.js` | Offline support and push notifications |
 | `version.json` | Newest build number; phones check it and reload themselves |
 | `manifest.webmanifest`, icons | Home Screen install |
@@ -21,12 +24,12 @@ It's kept feature-for-feature in step with the Cleary pitching app ([Cleary-PDP-
 
 ## Data
 
-Accounts and logs use the WLN Supabase project (URL set at the top of `index WLN.html`). The two GitHub secrets the push jobs need are listed in [PUSH-SETUP.md](PUSH-SETUP.md).
+Accounts and logs use the WLN Supabase project (URL set at the top of `app/index WLN.html`). The two GitHub secrets the push jobs need are listed in [PUSH-SETUP.md](PUSH-SETUP.md).
 
 ## Updating
 
-1. Edit `index WLN.html`.
-2. Raise the build number in `version.json` (and the matching build in the app) so phones pick up the change without closing the app.
+1. Edit `app/index WLN.html` or `screens/`.
+2. Run `./build.sh` (needs Blood 0.0.28 and Node) and commit everything it changed. It sets the build number, so phones pick up the change without closing the app.
 3. When a change is made in the Cleary app, make the same change here unless it's Cleary-only.
 
 GitHub pauses scheduled jobs after 60 days with no commits. Any commit, or re-enabling the job in the Actions tab, turns it back on.

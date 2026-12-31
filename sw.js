@@ -1,18 +1,50 @@
-// WLN Pitching service worker: shows the morning reminder and opens today's work when it is tapped.
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+// WLN Pitching service worker.
+// Files with a fingerprint in the name never change, so they are saved once and served from the phone.
+// The page itself still comes from the network first, so everyone gets a new version right away.
+const BUILD = '3ae999ba6a';
+const CORE = ['clubhouse.50f8bfa535.webp','clubhouse-phone.06f9806adf.webp','wln-logo.c5e8889751.webp','fonts/barlow-condensed-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-latin-700-normal.woff2','supabase.1b1f9fe020.js','looks.0b4f0e1084.css','screens.d27129acb1.css','app.32032e85d5.css','part-1.61b81cebc7.js','part-2.d449a55eac.js','part-3.811724104f.js','part-4.e4d12c783f.js','part-5.f6770cb5b0.js','part-6.939ec79922.js','part-7.252a975f10.js','part-8.98a45cd80c.js'];
+const OLD = ['cu-shell'];   // caches of the app this one replaces
+const FILES = 'cu-files-v1-wln', SHELL = 'cu-shell-v2-wln', PAGE = new URL('./', self.registration.scope).href;
+const STAMPED = /\.[0-9a-f]{10}\.[a-z0-9]+$|\/img\/[0-9a-f]{10}\.[a-z]+$|\/fonts\/[^/]+\.woff2$/;
 
-// Always load the newest app from the network (bypassing the 10-minute GitHub cache); fall back to the last copy when offline.
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  // save the page too, so the app opens offline even right after the very first visit
+  e.waitUntil(caches.open(SHELL).then(c => fetch(PAGE, { cache: 'no-store' }).then(r => r.ok && c.put(PAGE, r))).catch(() => {}));
+  e.waitUntil(caches.open(FILES).then(async c => {
+    const have = new Set((await c.keys()).map(r => new URL(r.url).pathname));
+    await Promise.all(CORE.map(u => new URL(u, self.registration.scope)).filter(u => !have.has(u.pathname)).map(u => c.add(u.href).catch(() => {})));
+  }));
+});
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const names = await caches.keys();
+  // the old app's copy; the other team's app may keep its own in the same cache, so only this app's part goes
+  await Promise.all(names.filter(n => OLD.includes(n)).map(async n => { const o = await caches.open(n); await Promise.all((await o.keys()).filter(r => r.url.startsWith(self.registration.scope)).map(r => o.delete(r))); }));
+  const c = await caches.open(FILES), keep = new Set(CORE.map(u => new URL(u, self.registration.scope).pathname));
+  // code from older versions goes; pictures and fonts stay
+  await Promise.all((await c.keys()).filter(r => /\.(js|css)$/.test(new URL(r.url).pathname) && !keep.has(new URL(r.url).pathname)).map(r => c.delete(r)));
+  await self.clients.claim();
+})()));
+
+async function page(e, r) {
+  const shell = await caches.open(SHELL), saved = await shell.match(PAGE);
+  const net = fetch(r.url, { cache: 'no-store', credentials: 'same-origin' }).then(async res => { if (res.ok) await shell.put(PAGE, res.clone()); return res; });
+  e.waitUntil(net.catch(() => {}));
+  if (!saved) return net;
+  // weak signal: after 2.5 seconds open the saved copy; the app checks version.json and refreshes itself if it is behind
+  return Promise.race([net.catch(() => saved), new Promise(ok => setTimeout(() => ok(saved), 2500))]);
+}
 self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET') return;
-  const u = new URL(r.url);
-  if (u.origin !== self.location.origin) return;
-  if (r.mode === 'navigate' || u.pathname.endsWith('.html') || u.pathname.endsWith('version.json')) {
-    e.respondWith(fetch(r.url, { cache: 'no-store', credentials: 'same-origin' }).then(res => {
-      if (res.ok && r.mode === 'navigate') { const c = res.clone(); caches.open('cu-shell').then(ch => ch.put(r.url, c)); }
-      return res;
-    }).catch(() => caches.match(r.url).then(m => m || fetch(r))));
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url); if (u.origin !== self.location.origin || !u.href.startsWith(self.registration.scope)) return;
+  if (STAMPED.test(u.pathname)) {
+    e.respondWith(caches.open(FILES).then(async c => { const hit = await c.match(u.origin + u.pathname); if (hit) return hit; const res = await fetch(r); if (res.ok) c.put(u.origin + u.pathname, res.clone()); return res; }));
+  } else if (r.mode === 'navigate' && (u.origin + u.pathname) === PAGE) {
+    e.respondWith(page(e, r));
+  } else if (r.mode === 'navigate' && u.href.startsWith(PAGE + 'index%20WLN.html')) {
+    e.respondWith(Response.redirect(PAGE + u.search, 302));   // old links and notifications; the browser keeps the part after #
+  } else if (u.pathname.endsWith('version.json')) {
+    e.respondWith(fetch(r.url, { cache: 'no-store' }));
   }
 });
 
