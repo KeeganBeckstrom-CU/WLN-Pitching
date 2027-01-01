@@ -10,3 +10,5 @@ pub const BACK: str = "#000000"
 pub const CACHE: str = "-wln"
 /// Pictures replaced by the smaller .webp of the same name in static/.
 pub const PICTURES: [str; 8] = ["clubhouse.jpg", "clubhouse-phone.jpg", "tex/wood.jpg", "tex/cork.jpg", "tex/hardboard.jpg", "tex/brick.jpg", "tex/whiteboard.jpg", "wln-logo.png"]
+/// Clips only the sample view plays. The live site already has them in img/, the test copy needs them copied.
+pub const SAMPLES: [str; 0] = []
