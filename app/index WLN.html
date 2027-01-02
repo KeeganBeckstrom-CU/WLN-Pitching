@@ -2815,6 +2815,9 @@ body:not([data-tab="clubhouse"]) .ann-pill{display:none}
       <p class="gmsg" id="gMsg" role="status" aria-live="polite"></p>
       <div class="row" style="justify-content:space-between"><button type="button" class="linkbtn" id="gForgot">Forgot password?</button><button type="button" class="linkbtn" id="gBack" hidden>Back to sign in</button></div>
     </form>
+    <div id="gWait" class="stack gwait" hidden></div>
+    <p class="gmsg" id="gwMsg" role="status"></p>
+    <p class="gpriv"><a href="privacy.html">Who sees what you save, and how to remove your account</a></p>
   </div>
 </div>
 <div class="sheet" id="sheet" hidden><div class="sheet-bd" id="sheetBackdrop"></div><div class="sheet-p" role="dialog" aria-modal="true" aria-label="Drill video"><div class="grab" aria-hidden="true"></div><button type="button" class="sheet-x" id="sheetClose" aria-label="Close">×</button><div id="sheetBody"></div></div></div>
@@ -2864,8 +2867,7 @@ function rosterSettings(r){
     track:r.track||null,program:null,velo:fbv?String(fbv):null,veloStart:r.v[0]?String(r.v[0]):null,town:r.town||'',hs:r.hs||'',prev:r.prev||'',arsenal:ars.length?ars:undefined};
 }
 
-// Rapsodo arsenal, snapshot Oct 26, 2026, from the "WLN Pitching Staff — Fall 2026" dashboard (each Individual Log's Game and Bullpen Rapsodo Numbers).
-// [type, variation, game avg, game max, game pitches, pen avg, pen max, pen pitches, spin, IVB, HB, spin eff %]
+// WLN has no Rapsodo numbers of its own yet.
 const RAPSODO={};
 // Made-up numbers for the test profile (not a real pitcher)
 RAPSODO.test=[['FB','',85.4,88.0,6,84.1,86.1,5,2105,16.2,9.8,92],['SL','',76.3,78.4,6,75.0,77.2,5,2240,-1.8,-7.4,34],['CB','',71.2,73.0,4,70.1,72.5,4,2310,-12.4,-8.1,71],['CH','',78.0,80.1,5,77.2,79.6,5,1640,10.3,14.2,93]];
@@ -4425,7 +4427,7 @@ function chatBox(coachSide,a,id){
   return `<div class="chatlog full" id="chatLogT">${bubbles(thread(a),coachSide)}</div>
     ${can?`${coachSide?`<div class="qchips">${CHAT_QUICK.map(q=>`<button type="button" data-cq2="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
     <div class="chatin"><textarea id="chatInT" rows="2" maxlength="500" placeholder="${coachSide?`Message ${esc(first)}…`:'Message your coaches…'}"></textarea><button type="button" class="btn" id="chatSendT" data-to="${esc(id)}">Send</button></div>
-    <p class="hint">${coachSide?(a.pre&&window.CLOUD_MODE?`${esc(first)} has not signed up yet. He will see messages once he has an account.`:`${esc(first)} sees this in his Chat tab and at the top of his Home. Every coach sees this thread.`):'Every coach on staff sees this thread and can answer.'}</p>`:''}`;
+    <p class="hint">${coachSide?(a.pre&&window.CLOUD_MODE?`${esc(first)} has not signed up yet. He will see messages once he has an account.`:`${esc(first)} sees this in his Chat tab and at the top of his Home. Every coach sees this thread.`):'Every coach on staff sees this thread and can answer.'} Every message is kept. <a href="privacy.html#chat">How chat works</a></p>`:''}`;
 }
 function renderChat(){
   const el=document.getElementById('chatBody'); if(!el) return;
@@ -4457,9 +4459,9 @@ function renderChat(){
 function sendChatT(){
   const inp=document.getElementById('chatInT'), b=document.getElementById('chatSendT'); if(!inp||!b) return;
   const t=String(inp.value||'').trim(), to=b.dataset.to, at=isoNow(); if(!t) return; inp.value='';
-  if(to==='me'){ S.msgs=[...(S.msgs||[]),{t,at}].slice(-100); S.msgRead=at; save(); }
+  if(to==='me'){ S.msgs=[...(S.msgs||[]),{t,at}]; S.msgRead=at; save(); }
   else { const a=C.athletes[to]; if(!a) return; a.coach=a.coach||{weeks:{},overrides:{}}; const nm=String(coachS().name||'').trim();
-    a.coach.msgs=[...(a.coach.msgs||[]),{t,at,by:coachBy()}].slice(-100); coachChanged(to); markSeen(to); }
+    a.coach.msgs=[...(a.coach.msgs||[]),{t,at,by:coachBy()}]; coachChanged(to); markSeen(to); }
   renderChat(); const i=document.getElementById('chatInT'); if(i) i.focus();
 }
 async function openInbox(id){
@@ -5363,7 +5365,7 @@ let chatId=null;   // athlete id when the coach is chatting; 'me' for a pitcher
 function bubbles(list,coachSide){
   if(!list.length) return `<p class="hint chatempty">${coachSide?'No messages yet. Say something below.':'No messages from your coach yet.'}</p>`;
   return list.map(m=>{ const mine=coachSide?m.who==='coach':m.who==='player';
-    return `<div class="bub ${mine?'mine':'theirs'}"><p>${esc(m.t)}</p><small>${m.who==='coach'?esc(byFix(m.by)||'Coach'):''}${m.who==='coach'?' · ':''}${fmtAt(m.at)}</small></div>`; }).join('');
+    return `<div class="bub ${mine?'mine':'theirs'}"><p>${esc(m.t)}</p><small>${m.who==='coach'?esc(byFix(m.by)||'Coach'):''}${m.who==='coach'?' · ':''}${fmtAt(m.at)}${!coachSide&&m.who==='coach'&&ME&&!VIEWING()?`<button type="button" class="bub-rep" data-rep="${esc(m.at)}" aria-label="Report this message">Report</button>`:''}</small></div>`; }).join('');
 }
 function renderChatSheet(){
   const coachSide=chatId!=='me', a=coachSide?C.athletes[chatId]:S; if(!a) return;
@@ -5375,7 +5377,7 @@ function renderChatSheet(){
     <div class="chatlog" id="chatLog">${bubbles(thread(a),coachSide)}</div>
     ${canSend?`${coachSide?`<div class="qchips">${CHAT_QUICK.map(q=>`<button type="button" data-cq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
     <div class="chatin"><textarea id="chatIn" rows="2" maxlength="500" placeholder="${coachSide?`Message ${esc(first)}…`:'Reply to your coach…'}"></textarea><button type="button" class="btn" id="chatSend">Send</button></div>
-    <p class="hint">${coachSide?`${esc(first)} sees this on his Home and can reply.`:'Your coach sees your reply in the app.'}</p>`:`<p class="hint">${coachSide?'Only the head coach can send messages.':''}</p>`}
+    <p class="hint">${coachSide?`${esc(first)} sees this on his Home and can reply.`:'Every coach sees your reply in the app.'} Every message is kept. <a href="privacy.html#chat">How chat works</a></p>`:`<p class="hint">${coachSide?'Only the head coach can send messages.':''}</p>`}
   </div>`, coachSide?`Messages with ${a.name}`:'Messages from your coach');
   const log=document.getElementById('chatLog'); if(log) log.scrollTop=log.scrollHeight;
   const send=document.getElementById('chatSend'), inp=document.getElementById('chatIn');
@@ -5385,8 +5387,8 @@ function renderChatSheet(){
 function sendChat(t){
   t=String(t||'').trim(); if(!t) return;
   const at=isoNow();
-  if(chatId==='me'){ S.msgs=[...(S.msgs||[]),{t,at}].slice(-100); S.msgRead=at; save(); }
-  else { const a=C.athletes[chatId]; a.coach=a.coach||{weeks:{},overrides:{}}; a.coach.msgs=[...(a.coach.msgs||[]),{t,at,by:coachBy()}].slice(-100); coachChanged(chatId); markSeen(chatId); }
+  if(chatId==='me'){ S.msgs=[...(S.msgs||[]),{t,at}]; S.msgRead=at; save(); }
+  else { const a=C.athletes[chatId]; a.coach=a.coach||{weeks:{},overrides:{}}; a.coach.msgs=[...(a.coach.msgs||[]),{t,at,by:coachBy()}]; coachChanged(chatId); markSeen(chatId); }
   renderChatSheet(); renderHome(); setTimeout(()=>{ const i=document.getElementById('chatIn'); if(i) i.focus(); },50);
 }
 function markSeen(id){ const cs=coachS(); cs.msgSeen={...(cs.msgSeen||{}),[id]:isoNow()}; if(!VIEW) save(); }
@@ -5733,7 +5735,6 @@ const LIB = {
   'Conditioning 4':[['Treadmill Walk','20 minutes']]
 };
 // ===== Each pitcher's own Pre-Throw 1/2/3 and Plyo 1/2/3 =====
-// Copied from his "Individual Log" sheet (Pre-Throw and Plyo tabs) in the "2026 Fall WLN Pitchers" Drive folder, read Nov 11, 2026.
 // A pitcher who is not listed here gets the team routines in LIB above. To change one, edit his rows here: [drill, 'reps · weight'] (plyo adds ' · effort').
 const PLAYER_LIB={};
 const myLib=()=>{ try{ return (S&&S.pid&&S.program!=='personal'&&PLAYER_LIB[S.pid])||null; }catch(e){ return null; } };
@@ -6862,6 +6863,7 @@ function renderAccount(){
       ${isCoachUser()&&!VIEWING()?`<div class="field"><span class="lbl">Pitch grips (unfinished)</span><div class="seg" id="aGrips"><button type="button" data-v="0" aria-pressed="${!coachS().showGrips}">Hidden</button><button type="button" data-v="1" aria-pressed="${!!coachS().showGrips}">Show to me</button></div><p class="hint" style="margin:6px 0 0">Pitchers never see grips while this feature is unfinished. "Show to me" turns on the Grips tab in Coach's View, and grip work when you look at a pitcher's app, for your account only.</p></div>`:''}
       ${!window.CLOUD_MODE&&S.pid?'<button type="button" class="btn ghost sm" id="aSwitch" style="align-self:flex-start">Preview: switch profile or go back to coach</button>':''}
       <p class="hint">${VIEWING()?`You are editing ${esc(cvName(S.name))}'s profile. Changes save to his app.`:ME?`Signed in as ${esc(ME.email||ME.full_name||'')} · ${coach?'Coach':'Pitcher'} account. Changes save to your account.`:'Saved on this device.'}</p>
+      ${ME&&!VIEWING()?acctPrivacy():''}
       <span class="hint" id="aSaved" role="status"></span>
       ${setup?`<button type="button" class="btn big" id="aDone" ${needsSetup()?'disabled':''}>Continue to the app</button>`:''}
     </div>`;
@@ -7477,7 +7479,7 @@ async function loadAccounts(){
   if(!(window.CLOUD_MODE&&typeof sb!=='undefined'&&sb)){ ACCTS=false; ACCT_ERR='local'; return; }
   const r=await sb.rpc('team_accounts');
   if(r.error){ ACCTS=false; ACCT_ERR=r.error.message||'error'; return; }
-  ACCTS=(r.data||[]).filter(x=>x.team==='wln'&&x.role!=='coach'); ACCT_ERR='';
+  await joinLoad(); ACCTS=(r.data||[]).filter(x=>x.team==='wln'&&x.role!=='coach'&&!JOIN_WAIT.some(w=>w.id===x.id)); ACCT_ERR='';
 }
 function acRows(){
   const byId=id=>C.athletes['u-'+id]||{};
@@ -7503,7 +7505,7 @@ function coachAccounts(){
     return `<div class="ac-row ${r.miss?'miss':''}" data-acid="${esc(r.id)}">
       <div class="ac-mail"><b>${r.email?esc(r.email):'<span class="hint">Email hidden</span>'}</b><small>${[r.joined?'Joined '+dt(r.joined):'',r.last?'last in '+dt(r.last):''].filter(Boolean).join(' · ')}</small></div>
       <div class="ac-name"><input type="text" data-acf="first" maxlength="40" placeholder="First" value="${esc(r.first)}" aria-label="First name" ${canEdit?'':'disabled'}><input type="text" data-acf="last" maxlength="40" placeholder="Last" value="${esc(r.lastN)}" aria-label="Last name" ${canEdit?'':'disabled'}><button type="button" class="btn sm" data-acsave disabled>Save</button></div>
-      <div class="ac-info">${info.length?info.map(x=>`<span>${esc(x)}</span>`).join(''):''}${r.miss?'<em>Profile not finished</em>':''}</div>
+      <div class="ac-info">${info.length?info.map(x=>`<span>${esc(x)}</span>`).join(''):''}${r.miss?'<em>Profile not finished</em>':''}${JOIN_ON?(JOIN_OUT.has(r.id)?'<em>No access</em>':'')+`<button type="button" class="linkbtn" data-joinflip="${esc(r.id)}" data-in="${JOIN_OUT.has(r.id)?0:1}">${JOIN_OUT.has(r.id)?'Let back in':'Take away access'}</button>`:''}</div>
     </div>`; };
   const note=ACCTS===false?`<p class="ac-warn">${ACCT_ERR==='local'?'Emails show here when you are signed in to the live app.':'Emails and renaming need a one-time Supabase step: open Supabase › SQL Editor, paste <b>push/accounts.sql</b> from the WLN-Pitching repo and click Run. Until then this list shows names only.'}</p>`:'';
   body.innerHTML=`<section class="panel">
@@ -8725,6 +8727,7 @@ function gateMode(mode,msg){
   document.getElementById('gTabs').hidden=forgot||reset||loading||prof;
   document.getElementById('gForm').hidden=loading;
   document.getElementById('gLoading').hidden=!loading;
+  const waiting=mode==='wait'; document.getElementById('gWait').hidden=!waiting; if(waiting){ document.getElementById('gTabs').hidden=true; document.getElementById('gForm').hidden=true; }
   document.querySelectorAll('#gTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
   document.getElementById('gPass').autocomplete = up||reset ? 'new-password' : 'current-password';
   document.getElementById('gPassLbl').textContent = reset ? 'New password' : 'Password';
@@ -8732,8 +8735,8 @@ function gateMode(mode,msg){
   document.getElementById('gForgot').hidden = mode!=='in';
   document.getElementById('gBack').hidden = !(forgot||reset||prof);
   document.getElementById('gBack').textContent = prof?'Sign out':'Back to sign in';
-  document.getElementById('gTitle').textContent = up?'Create your account':forgot?'Reset your password':reset?'Set a new password':prof?'Finish your profile':'Sign in';
-  setGateMsg(msg||'');
+  document.getElementById('gTitle').textContent = up?'Create your account':forgot?'Reset your password':reset?'Set a new password':prof?'Finish your profile':waiting?'Waiting for your coach':'Sign in';
+  setGateMsg(msg||(up?'After you sign up, a coach has to let you in.':''),up&&!msg);
 }
 function setGateMsg(t,ok){ const m=document.getElementById('gMsg'); m.textContent=t; m.classList.toggle('ok',!!ok); }
 function showGate(mode,msg){ gate.hidden=false; document.body.classList.add('gated'); gateMode(mode||'in',msg); }
@@ -8787,6 +8790,7 @@ async function pushNow(){
   if(!sb||!ME||window.VIEW_AS) return;   // never push a pitcher you're viewing into your own account
   const {coach, ...settings}=S;   // coach changes live in their own column; never send them back
   const {error}=await sb.from('player_data').upsert({user_id:ME.id, settings, logs:LOG.entries, updated_at:new Date().toISOString()});
+  window.SAVE_ERR=error?String(error.message||''):'';
   setSyncState(error?'error':'saved');
 }
 function setSyncState(st){
@@ -8798,6 +8802,7 @@ window.queueSync=function(){ if(!sb||!ME) return; setSyncState('saving'); clearT
 
 async function loadTeam(){
   const note=document.getElementById('cvNote');
+  await joinLoad();
   let q=await sb.from('profiles').select('id,full_name,role,player_data(settings,logs,updated_at,coach_edits)').eq('team','wln').order('full_name');
   if(q.error && /coach_edits/.test(q.error.message||'')){ window.HAS_COACH_COL=false; q=await sb.from('profiles').select('id,full_name,role,player_data(settings,logs,updated_at)').eq('team','wln').order('full_name'); }
   const {data,error}=q;
@@ -8805,7 +8810,7 @@ async function loadTeam(){
   if(error){ note.innerHTML=`<h2 class="h2" style="font-size:20px">Couldn't load the staff</h2><p class="hint">${esc(error.message)}</p>`; return; }
   C.athletes={}; C.examplesRemoved=true;
   if(window.HAS_COACH_COL===false) toast('Coach edits are off until the Supabase setup step is run.');
-  (data||[]).filter(p=>p.role!=='coach').forEach(p=>{
+  (data||[]).filter(p=>p.role!=='coach'&&!JOIN_OUT.has(p.id)).forEach(p=>{
     const pd=Array.isArray(p.player_data)?p.player_data[0]:p.player_data; const st=(pd&&pd.settings)||{}; delete st.bday; { const cp=pd&&pd.coach_edits&&pd.coach_edits.patch; if(cp&&cp.set) delete cp.set.bday; }   // never show or keep a birthday saved by an older build
     C.athletes['u-'+p.id]={ ...st, pid:st.pid||null, name:p.full_name||'Unnamed pitcher', role:st.role||'SP', grade:st.grade||null, penDay:(st.penDay==null?null:st.penDay), team:st.team||null, ht:st.ht||null, wt:st.wt||null, velo:st.velo||null, throws:st.throws||null, phone:st.phone||null, arsenal:st.arsenal||[], program:st.program||null, weeks:st.weeks||{}, overrides:st.overrides||{}, coach:(pd&&pd.coach_edits)||{weeks:{},overrides:{}}, logs:(pd&&pd.logs)||{}, sent:pd&&pd.updated_at?pd.updated_at.slice(0,10):null, syncAt:(pd&&pd.updated_at)||null };
   });
@@ -8814,13 +8819,93 @@ async function loadTeam(){
   document.getElementById('cvRefresh').onclick=()=>loadTeam().then(renderCoach);
 }
 
+// ===== A coach lets each new account in (January 2027). The rules are in the database: push/team_access.sql in Cleary-PDP-s =====
+// Until that file has been run there is no list to ask, so everyone is let in as before.
+let JOIN_ON=false, JOIN_WAIT=[], JOIN_GONE=[], JOIN_OUT=new Set(), MY_ASK=undefined, waitTimer=null; let REPORTS=[];
+async function letIn(user){
+  clearInterval(waitTimer); window.WAITING=false;
+  let no=false; try{ const r=await sb.rpc('is_approved'); no=!r.error&&r.data===false; }catch(e){}
+  let mine={}; try{ const r=await sb.from('profiles').select('declined_at,removal_asked_at').eq('id',user.id).maybeSingle(); if(!r.error){ mine=r.data||{}; MY_ASK=mine.removal_asked_at||null; } }catch(e){}
+  if(!no) return true;
+  window.WAITING=true; 
+  showWait(user,mine); return false;
+}
+const waitMsg=t=>{ document.getElementById('gwMsg').textContent=t; };
+function showWait(user,mine){
+  waitMsg('');
+  showGate('wait'); const el=document.getElementById('gWait'), said=!!mine.declined_at;
+  el.innerHTML=`<p class="gw-big">${said?'A coach said no to this account.':'You\'re signed up. A coach has to let you in.'}</p>
+    <p class="hint">${said?'If that is a mistake, talk to your coach, who can let you in from the app.':'Tell your coach you signed up. This page opens the app by itself once a coach says yes.'}</p>
+    <p class="hint">Signed in as ${esc([S.name||ME.full_name,ME.email].filter(Boolean).join(', '))}</p>
+    <button type="button" class="btn big" id="gwAgain">Check again</button>
+    <div class="row" style="justify-content:space-between">${MY_ASK===undefined?'<span></span>':`<button type="button" class="linkbtn" id="gwAsk">${MY_ASK?'Keep my account':'Remove my account'}</button>`}<button type="button" class="linkbtn" id="gwOut">Sign out</button></div>
+    ${MY_ASK?'<p class="hint">You asked for this account to be removed. Your coaches can see that.</p>':''}`;
+  const check=async loud=>{ let r; try{ r=await sb.rpc('is_approved'); }catch(e){ r={error:e}; } if(!window.WAITING) return; if(!r.error&&r.data===true){ clearInterval(waitTimer); afterLogin(user); } else if(loud) waitMsg(r.error?'Could not check. Try again in a minute.':'Not yet. Ask your coach to let you in.'); };
+  document.getElementById('gwAgain').onclick=()=>check(true);
+  document.getElementById('gwOut').onclick=()=>sb.auth.signOut();
+  const ask=document.getElementById('gwAsk'); if(ask) ask.onclick=async()=>{ if(await askRemoval(!MY_ASK)) showWait(user,mine); };
+  clearInterval(waitTimer); waitTimer=setInterval(()=>{ if(document.visibilityState==='visible') check(); },30000);
+}
+async function askRemoval(yes){ const r=await sb.rpc('ask_removal',{yes}); if(r.error){ toast('That did not go through. Try again.'); return false; } MY_ASK=yes?new Date().toISOString():null; return true; }
+function acctPrivacy(){ return `<div class="field"><span class="lbl">Privacy</span><p class="hint" style="margin:0"><a href="privacy.html">Who sees what you save</a></p>${MY_ASK===undefined?'':MY_ASK?'<p class="hint" style="margin:0">You asked for your account to be removed. Your coaches can see that.</p><button type="button" class="linkbtn" data-askgone="0">Keep my account</button>':'<button type="button" class="linkbtn" data-askgone="1">Ask to remove my account</button>'}</div>`; }
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-askgone]'); if(!b) return;
+  if(b.dataset.askgone==='1'&&!b.dataset.arm){ b.dataset.arm='1'; b.textContent='Tap again to ask. Your logs, videos and messages get erased.'; return; }
+  b.disabled=true; if(await askRemoval(b.dataset.askgone==='1')) toast(MY_ASK?'Asked. Your coaches can see it.':'You are keeping your account.'); renderAccount(); });
+
+// ---------- coaches: who wants in ----------
+async function joinLoad(){
+  if(!sb||!ME||ME.role!=='coach'||window.VIEW_AS) return;
+  try{ const r=await sb.rpc('list_accounts'); if(r.error||!(r.data||[]).length||!('approved' in r.data[0])){ JOIN_ON=false; return; }
+    const here=r.data.filter(a=>a.team==='wln'||(a.team==='all'&&!a.approved)); JOIN_ON=true;
+    JOIN_OUT=new Set(here.filter(a=>!a.approved).map(a=>a.id)); JOIN_WAIT=here.filter(a=>!a.approved&&!a.declined_at); JOIN_GONE=here.filter(a=>a.removal_asked_at); }catch(e){}
+  try{ const q=await sb.rpc('chat_reports_open'); REPORTS=q.error?[]:q.data||[]; }catch(e){}
+  joinPill();
+}
+function joinClear(){ JOIN_WAIT=[]; JOIN_GONE=[]; JOIN_OUT=new Set(); MY_ASK=undefined; clearInterval(waitTimer); REPORTS=[]; joinPill(); }
+function joinPill(){
+  let b=document.getElementById('joinPill'); const n=JOIN_WAIT.length, g=JOIN_GONE.length, rp=REPORTS.length;
+  const t=rp?(rp===1?'1 message was reported':rp+' messages were reported'):n?(n===1?'1 person wants to join':n+' people want to join'):g?(g===1?'1 account to remove':g+' accounts to remove'):'';
+  if(!t||window.VIEW_AS){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('button'); b.type='button'; b.id='joinPill'; b.onclick=joinOpen; document.body.appendChild(b); }
+  b.textContent=t;
+}
+function joinOpen(){
+  const day=v=>{ const d=new Date(v); return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()}`; };
+  const who=a=>`<span class="jn-t"><b>${esc(a.full_name||'No name given')}</b><small>${esc(a.email||'')}</small>`;
+  showSheet(`<div class="jn">${REPORTS.length?`<h3>Reported messages</h3><p class="hint">Only the main account sees these.</p>${REPORTS.map(r=>`<div class="jn-r"><span class="jn-t"><b>${esc(r.player||'A player')} reported ${esc(r.who||'a coach')}</b><small>${esc(fmtAt(r.at))}</small><q>${esc(r.body)}</q>${r.why?`<small>Player wrote: ${esc(r.why)}</small>`:''}</span><span class="jn-b"><button type="button" class="btn ghost sm" data-repdone="${esc(r.id)}">Handled</button></span></div>`).join('')}`:''}
+    ${JOIN_WAIT.length?`<h3>Wants to join</h3><p class="hint">Say yes only to people you know. Until then they see nothing from the team.</p>${JOIN_WAIT.map(a=>`<div class="jn-r">${who(a)}<small>${''}Signed up ${day(a.created_at)}.</small></span><span class="jn-b"><button type="button" class="btn sm" data-joinset="1" data-id="${esc(a.id)}">Let in</button><button type="button" class="btn ghost sm" data-joinset="0" data-id="${esc(a.id)}">No</button></span></div>`).join('')}`:''}
+    ${JOIN_GONE.length?`<h3>Asked to be removed</h3><p class="hint">Beck can erase the account with push/remove_account.sql in the Cleary-PDP-s repo.</p>${JOIN_GONE.map(a=>`<div class="jn-r">${who(a)}<small>Asked ${day(a.removal_asked_at)}.</small></span></div>`).join('')}`:''}
+    ${!JOIN_WAIT.length&&!JOIN_GONE.length&&!REPORTS.length?'<h3>All done</h3><p class="hint">Nobody is waiting.</p>':''}</div>`,'Accounts that need you');
+}
+async function joinSet(id,ok){
+  const r=await sb.rpc('approve_account',{uid:id,ok}); if(r.error){ toast(r.error.message||'That did not save. Try again.'); return false; }
+  toast(ok?'Let in.':'Kept out. You can change it in Accounts.'); try{ await loadTeam(); render(); }catch(e){ await joinLoad(); } return true;
+}
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-joinset]'); if(!b) return; b.disabled=true;
+  if(await joinSet(b.dataset.id,b.dataset.joinset==='1')) joinOpen(); else b.disabled=false; });
+setInterval(()=>{ if(document.visibilityState==='visible'&&ME&&ME.role==='coach'&&!window.WAITING) joinLoad(); },120000);
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-joinflip]'); if(!b) return; const back=b.dataset.in==='0';
+  if(!back&&!b.dataset.arm){ b.dataset.arm='1'; b.textContent='Tap again to take it away'; return; }
+  b.disabled=true; await joinSet(b.dataset.joinflip,back); ACCTS=null; if(cvTab==='accounts') coachAccounts(); });
+// ---------- a player reports a message. It goes to the main account, not to the coaches ----------
+document.addEventListener('click',async e=>{ if(!e.target.closest) return;
+  const b=e.target.closest('[data-rep]');
+  if(b){ const at=b.dataset.rep, m=((S.coach&&S.coach.msgs)||[]).find(x=>x.at===at); if(!m) return;
+    showSheet(`<div class="jn"><h3>Report this message</h3><q>${esc(m.t)}</q><p class="hint">This goes to Beck, who runs the app. The other coaches do not get it. If it is about Beck, or you do not feel safe, tell a parent or someone at school right away.</p>
+      <div class="field"><label for="repWhy">What is wrong with it? (optional)</label><textarea id="repWhy" rows="3" maxlength="500"></textarea></div><button type="button" class="btn big" data-repsend="${esc(at)}">Send report</button></div>`,'Report this message'); return; }
+  const s=e.target.closest('[data-repsend]');
+  if(s){ s.disabled=true; const r=await sb.rpc('chat_report',{msg_at:s.dataset.repsend,by_coach:true,reason:(document.getElementById('repWhy')||{}).value||''});
+    if(r.error){ s.disabled=false; toast('That did not send. Tell a parent or someone at school.'); return; } closeSheet(); toast('Report sent.'); return; }
+  const d=e.target.closest('[data-repdone]'); if(d){ d.disabled=true; const r=await sb.rpc('chat_report_done',{rid:d.dataset.repdone}); if(r.error){ d.disabled=false; toast('That did not save. Try again.'); return; } await joinLoad(); joinOpen(); } });
+
 async function afterLogin(user){
   showGate('loading');
   try{
     await loadMine(user);
     applyAccountUI();
-    if(ME.role==='coach') await loadTeam();
+    if(ME.role==='coach'){ if(!(await letIn(user))) return; await loadTeam(); }
     if(ME.role!=='coach'&&basicsMissing(S)){ render(); showTab(); fillBasics(S); showGate('prof'); return; }   // finish the profile before using the app
+    if(!(await letIn(user))) return;
     hideGate();
     render(); showTab();
     toast(`Hey, ${niceFirst(ME.full_name)||'there'}!`);
@@ -8843,7 +8928,7 @@ if(CLOUD){
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     sb.auth.onAuthStateChange((event,session)=>{
       if(event==='PASSWORD_RECOVERY'){ showGate('reset'); }
-      if(event==='SIGNED_OUT'){ ME=null; clearLocal(); applyAccountUI(); showGate('in'); }
+      if(event==='SIGNED_OUT'){ ME=null; window.WAITING=false; joinClear(); clearLocal(); applyAccountUI(); showGate('in'); }
     });
     sb.auth.getSession().then(({data})=>{
       if(gate.dataset.mode==='reset') return;
@@ -8867,6 +8952,7 @@ if(CLOUD){
         await sb.auth.updateUser({data:{full_name:b.full,first:b.first,last:b.last,grade:b.grade,pos:b.pos}}).catch(()=>{});
         clearTimeout(syncTimer); await pushNow();
         applyAccountUI(); const rail=document.getElementById('name'); if(rail) rail.value=b.full;
+        const {data:{session}}=await sb.auth.getSession(); if(session&&!(await letIn(session.user))) return;
         hideGate(); render(); showTab(); toast(`Thanks, ${b.first}! You're all set.`); maybePick();
         return;
       }
@@ -8899,6 +8985,10 @@ if(CLOUD){
     if(window.HAS_COACH_COL===false){ toast('Run the coach-edit setup in Supabase first. This change will not save yet.'); return; }
     setSyncState('saving'); clearTimeout(coachTimers[id]);
     coachTimers[id]=setTimeout(async()=>{
+      // keep messages another coach sent since this page loaded
+      const cur=await sb.from('player_data').select('msgs:coach_edits->msgs').eq('user_id',id.replace(/^u-/,'')).maybeSingle();
+      if(cur.error){ setSyncState('error'); toast(`Couldn't save the change for ${cvName(a.name)}. Check your connection.`); return; }
+      if(cur.data&&Array.isArray(cur.data.msgs)){ const mine=(a.coach&&a.coach.msgs)||[], has=new Set(mine.map(m=>m.at+'|'+m.t)); const add=cur.data.msgs.filter(m=>!has.has(m.at+'|'+m.t)); if(add.length){ a.coach=a.coach||{weeks:{},overrides:{}}; a.coach.msgs=[...mine,...add].sort((x,y)=>x.at<y.at?-1:1); } }
       const {data,error}=await sb.from('player_data').update({coach_edits:a.coach||{}}).eq('user_id',id.replace(/^u-/,'')).select('user_id');
       if(error||!data||!data.length){ setSyncState('error'); toast(`Couldn't save the change for ${cvName(a.name)}. Check the coach-edit setup in Supabase.`); }
       else setSyncState('saved');
@@ -9827,5 +9917,14 @@ document.head.appendChild(css);
 try{ render(); }catch(e){}
 })();
 </script>
+<style>/* waiting for a coach, join requests, privacy */
+.gpriv{margin:16px 0 0;text-align:center;font-size:14px;line-height:1.4} .gpriv a,.hint a[href^="privacy"]{color:inherit;text-decoration:underline;text-underline-offset:3px} .gate[data-mode="loading"] .gpriv{display:none}
+.gwait{margin-top:14px;gap:12px} .gwait .gw-big{margin:0;font-size:19px;line-height:1.35;font-weight:600}
+#joinPill{position:fixed;z-index:59;left:50%;transform:translateX(-50%);top:calc(118px + env(safe-area-inset-top));min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#FFD98A;color:#1B1400;font:700 16px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap} body:not([data-tab="clubhouse"]) #joinPill,body.gated #joinPill{display:none}
+.jn{display:grid;gap:12px} .jn h3{margin:8px 0 0} .jn p{margin:0} .jn q{display:block;margin:4px 0;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.jn-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;border-top:1px solid var(--line)} .jn-t{flex:1 1 190px;min-width:0;display:grid;gap:2px} .jn-t b{font-size:17px} .jn-t small{font-size:14px;line-height:1.4;overflow-wrap:anywhere} .jn-b{display:flex;gap:8px} .jn-b .btn{min-height:44px;min-width:76px}
+.jn textarea{width:100%;box-sizing:border-box;font:500 16px var(--body)}
+.bub-rep{min-height:32px;margin-left:10px;padding:0 4px;border:0;background:none;color:inherit;font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
 </body>
 </html>

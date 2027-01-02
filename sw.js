@@ -1,8 +1,8 @@
 // WLN Pitching service worker.
 // Files with a fingerprint in the name never change, so they are saved once and served from the phone.
 // The page itself still comes from the network first, so everyone gets a new version right away.
-const BUILD = '3ae999ba6a';
-const CORE = ['clubhouse.50f8bfa535.webp','clubhouse-phone.06f9806adf.webp','wln-logo.c5e8889751.webp','fonts/barlow-condensed-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-latin-700-normal.woff2','supabase.1b1f9fe020.js','looks.0b4f0e1084.css','screens.d27129acb1.css','app.32032e85d5.css','part-1.61b81cebc7.js','part-2.d449a55eac.js','part-3.811724104f.js','part-4.e4d12c783f.js','part-5.f6770cb5b0.js','part-6.939ec79922.js','part-7.252a975f10.js','part-8.98a45cd80c.js'];
+const BUILD = '9295771686';
+const CORE = ['clubhouse.50f8bfa535.webp','clubhouse-phone.06f9806adf.webp','wln-logo.c5e8889751.webp','fonts/barlow-condensed-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-latin-700-normal.woff2','supabase.1b1f9fe020.js','looks.0b4f0e1084.css','screens.d27129acb1.css','app.8a1e3d74c0.css','part-1.63577d6b0e.js','part-2.6ffa7f3cc9.js','part-3.811724104f.js','part-4.19e0a159ba.js','part-5.f6770cb5b0.js','part-6.939ec79922.js','part-7.252a975f10.js','part-8.98a45cd80c.js'];
 const OLD = ['cu-shell'];   // caches of the app this one replaces
 const FILES = 'cu-files-v1-wln', SHELL = 'cu-shell-v2-wln', PAGE = new URL('./', self.registration.scope).href;
 const STAMPED = /\.[0-9a-f]{10}\.[a-z0-9]+$|\/img\/[0-9a-f]{10}\.[a-z]+$|\/fonts\/[^/]+\.woff2$/;
